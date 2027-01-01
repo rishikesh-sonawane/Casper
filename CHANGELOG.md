@@ -5,6 +5,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 ## [Unreleased]
 
 ### Changed
+- **Quicker first word (2027-01-01, roadmap 1.3)**: Google is asked to think as little as possible for chat (`llm.gemini.chat_reasoning_effort`).
+
+### Changed
 - **Google is now the first model (2027-01-01)**: `gemini-3.1-flash-lite`, then Groq, then local Ollama, for chat, code and research. A provider that is out of requests or rejects its key is skipped for a while instead of being tried on every turn.
 
 ### Added
