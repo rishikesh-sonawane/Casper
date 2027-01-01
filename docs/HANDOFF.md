@@ -1,6 +1,6 @@
 # Handoff: read this first
 
-**Updated**: 2027-01-01. Branch `main` (`feature/production-assistant` was merged into it by fast-forward on 2027-01-01). The 2027-01-01 work is committed and pushed, including "Hey Casper", tested live through the Mac's microphone. The old Groq key was stripped from history first; it still works, so revoke it when the console allows. The local branch `backup-before-key-removal` still holds it: never push that branch. The pause fix had its live run on the normal model (5 of 6; all split questions rejoined). The full 48-question Groq score is queued for about 20:09 on 2027-01-01 (`docs/quality/README.md`); a background script of that session runs it. When this page and the code disagree, the code wins.
+**Updated**: 2027-01-01, 19:10. The only branch is `main`, level with GitHub. Its history was cut to 4 commits at the user's request; the full 145-commit history and an old stash are in `~/Code/Psnl-Projects/casper-history-backup.bundle` (on this Mac only). Restore with `git clone <bundle> -b main`. Commit hashes written in older docs no longer exist in the repository. The old Groq key still works: remind the user to revoke it (GitHub may serve old commits by ID for a while). When this page and the code disagree, the code wins.
 
 To resume, say "continue the roadmap". The next step is under [Next steps](#next-steps).
 
@@ -15,14 +15,14 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 | Area | State |
 |---|---|
 | Talking | Works. Reply starts about 1.0–1.8 s after you stop; goal is under 1 s |
-| Interrupting | Works, including on open speakers. A very quiet voice only sometimes works. Tested with a synthetic voice, not yet with a person |
+| Interrupting | Works, including on open speakers. "mm-hmm" and "uh huh" do not stop it; "yes" over "shall I?" counts (logic tested, not by voice). A very quiet voice only sometimes works |
 | Hearing | 11 of 13 test clips. A 0.9 s pause splits a question; very quiet speech is misheard |
 | Conversation | Remembers earlier turns and knows today's date. "Sorry, I meant ..." is mostly understood on the small test model |
 | Memory | Store, recall and forget work |
 | Research | Works with cited sources; slow (about 35 s). SearXNG must be started by hand |
 | Coding | Runs Python in a macOS sandbox with no network. Not yet scored on the normal model |
 | Models | Groq (`gpt-oss-120b`), then Google (`gemini-3.1-flash-lite`, 500 a day), then local Ollama. Groq is free for 100 requests a day per model and refills gradually. The user may move off Groq as primary |
-| "Hey Casper" | Works from the transcriber's text, tested with the user's 4 recorded takes (`data/wake_samples/`, git-ignored). No trained model |
+| "Hey Casper" | Works (`wake_word.engine: words`, no trained model). Woke twice live through the Mac's speakers and microphone, and from the user's recordings (`data/wake_samples/`, git-ignored). Not yet tried with the user speaking live or across the room. The question must be said after the chime, and Casper keeps listening until the wake button is switched off |
 | Daily features | History, Memory page, timers and reminders with Mac notifications, copy/edit/ask again, research progress and stop, light by time of day, attach PDF or text, morning briefing, menu bar app (`make menubar`). Images in attachments are postponed |
 | Email, screen | Not built (roadmap section 3) |
 | Docker | Existing image started and passed its health check with the new files mounted. Full rebuild not tested; the container cannot reach Ollama |
@@ -33,35 +33,32 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Known display gap**: replies show Markdown headings and links as raw text.
 
-**Last full checks**: 2027-01-01 17:20: pytest 1135 (unit + integration), 31 frontend and 32 browser tests, ruff, mypy and the frontend build passed.
+**Last full checks**: 2027-01-01: pytest 1151 (unit + integration), ruff (0.16.3) and mypy passed. 31 frontend tests and the build passed; 31 of 32 browser tests locally (the mic-frames test in `brain.spec.ts` fails on this Mac, also on the previous commit).
+
+**GitHub checks** (run on every push to `main`): Code Quality fails because CI installs the latest ruff (0.17.8), which flags 5 unused `noqa` comments in `chain.py`, `reminders.py` and `test_reminders.py`; `black --check` runs after it and has not been reached. Docker Build passes. The web page jobs pass. **The Tests workflow is switched off** (2027-01-01, the user's choice): its Python job appeared to hang on macOS (one earlier run also failed on a PyPI 403). Turn it back on with `gh workflow enable tests.yml`, then read the log. Until then run the checks locally.
 
 **Every ability checked live (2027-01-01)** on an isolated copy with Google's model: chat, time, weather, timers, reminders, memory, apps, volume, browser, code, attached file, notes, research. Research can leave a section empty: SearXNG was not running, and the model sometimes omits source numbers. The copy does **not** isolate Apple Notes; fake `NotesService._call` in live runs. Two test notes ("Casper Test that says buy milk", "Casper Test Two") are in the real iCloud Notes, not yet removed.
 
 **Two jobs in one request** (roadmap 2.1) is built: `src/l5_orchestration/chain.py`. Reading runs at once; changes wait for a "yes".
 
-## Done this session
+## Done on 2027-01-01
 
-| Commit | What |
-|---|---|
-| `a7e31dc` | Real interruption, faster speech, real conversation history, provider failover, sandboxed code, 8 GB speech memory leak, Docker startup, tests isolated from real data |
-| `ed71ab3` | Speech can interrupt Casper on open speakers (`frontend/src/audio/bargein.ts`) |
-| `196e1e0` | `make quality` test set and first results |
-
-Details are in `CHANGELOG.md`.
+Untrusted text from web pages and notes is ignored; live weather; two jobs in one request (`src/l5_orchestration/chain.py`, changes wait for a "yes"); only one open page speaks a reminder; "yes"/"uh huh" over a reply; "Hey Casper". Details are in `CHANGELOG.md` and the roadmap.
 
 ## Next steps
 
-1. **Wait for the user to say "run it". Do not start it on a timer.** Then run `make quality` on `groq/openai/gpt-oss-120b` (about 48 requests, approved) and the pause check, from a copy holding only the pause fix. Patch: `data/artifacts/pause-fix.patch` against `57e8cd0`. Edit/ask again and research progress with Stop passed in Chrome on Google's model (2027-01-01). Record the score, decide whether Groq or Google goes first.
-2. **Record the result.** The work is already committed, at the user's request, before that run. History+Memory and the five features after them share a commit each; split them only if the user asks.
-3. Try 2.1 by voice; a very short "yeah" said while Casper is still asking may be taken as a "mm-hmm".
-4. Roadmap 1.11 needs two passing runs; the pause case still fails when a word is misheard (roadmap 1.8). Then 1.3 (first word under 1 s) and 1.5 onwards.
+1. **GitHub checks, when the user wants them back**: enable Tests and find the hang; remove the 5 `noqa` comments (offered, not yet approved).
+2. **Roadmap 1.6, recommended to the user as next**: after a wake, answer, listen a few seconds for a follow-up, then go back to waiting for "Hey Casper".
+3. **Roadmap 5.1**: start SearXNG automatically, so research stops leaving sections empty.
+4. **Groq full score**: a background script of the 2027-01-01 session was to run it about 20:09. If `docs/quality/README.md` has no `gpt-oss-120b` score, it did not finish: ask, then `make quality` (about 48 requests). Use it to decide whether Groq or Google goes first (Google 3.1 scored 40 and 43 of 48).
+5. Then 1.11 (two passing runs), 1.3 and 1.5 onwards.
 
 ## Waiting for the user
 
-- "Run it" for the step above.
-- Allow notifications for Casper in System Settings, Notifications. Until then reminders use the old notification, which opens Script Editor when clicked. Then test a click with the menu bar app open and quit.
-- Restart Casper from a new terminal to load the new backend.
-- Optional: talk over a long story from your usual seat. If Casper ignores you, lower or rethink `MIN_SPEECH_LEVEL` in `bargein.ts`.
+- Restart Casper, then say "Hey Casper" live, also from across the room.
+- Click a Casper notification to confirm it opens Casper.
+- Whether to delete the two test notes in iCloud.
+- Revoke the old Groq key.
 - The Obsidian note `Research Threads.md` has a fake "history bicycle" entry written by an old test. Safe to delete.
 - Roadmap items marked 🙋 need recordings, installs, keys, permissions or downloads.
 
