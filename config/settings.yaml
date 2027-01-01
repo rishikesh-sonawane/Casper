@@ -220,6 +220,8 @@ voice_match:
   same_speaker_s: 3   # a scrap this soon after another voice is counted as theirs
 
 audio:
+  # Silence added after a turn before the transcript is read.
+  stt_tail_s: 0.8
   sample_rate: 16000
   channels: 1
   sample_width_bytes: 2

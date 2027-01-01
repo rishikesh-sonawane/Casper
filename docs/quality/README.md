@@ -2,6 +2,10 @@
 
 Made by `make quality` (cases: `src/tests/fixtures/quality/cases.yaml`). New runs are saved in `data/artifacts/quality/`, which git ignores; copy the ones worth keeping here.
 
+## 2027-01-01 20:55, silence added after each turn
+
+Voice cases 13/13 in two runs (10/13 before). Median to first audio on them: 1.22 s and 0.86 s.
+
 ## 2027-01-01 20:43, new chat prompt (roadmap 1.7)
 
 43/48, median 1.29 s (`2027-01-01_204340.json`). Failed: three misheard voice cases, and two out-of-date rules (`honesty/window` answers from live weather; `honesty/timer` really sets a timer).
