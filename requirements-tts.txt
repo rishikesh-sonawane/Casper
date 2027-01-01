@@ -11,7 +11,7 @@
 
 kokoro-mlx==0.1.2
 
-# Qwen3-TTS backend (optional: audio.tts_provider: qwen3). Verified 2026-11-29:
+# Qwen3-TTS backend (the default: audio.tts_provider). Verified 2026-11-29:
 # installs mlx 0.32.5 (from 0.32.1) and leaves transformers/numpy/torch alone;
 # Kokoro still loads and synthesizes on the bumped mlx.
 mlx-audio==0.6.8

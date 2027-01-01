@@ -28,7 +28,7 @@ The Casper system is a 9-layer feature-driven architecture running entirely on a
                                             └────────────────────┘
                                                        ▼
                                             ┌────────────────────┐
-                                            │  Kokoro-82M TTS    │──▶ Speakers
+                                            │  Qwen3-TTS 0.6B    │──▶ Speakers
                                             └────────────────────┘
 ```
 
