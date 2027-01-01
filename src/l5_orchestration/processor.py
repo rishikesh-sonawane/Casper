@@ -580,6 +580,7 @@ class OrchestratorProcessor:
                     await asyncio.to_thread(_store_turn, text, " ".join(streamed).strip())
                 raise
             await asyncio.to_thread(_store_turn, text, " ".join(streamed).strip())
+            await asyncio.to_thread(intent.save_quiet_fact, text)
             return
 
         self._route(decision.route, decision.reason)

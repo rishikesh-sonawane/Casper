@@ -645,6 +645,8 @@ memory:
   correction_candidates: 15
   # First-person small talk is not a fact to store, even though it contains a
   # broad store marker such as "i'm" or "i am".
+  # "I am ..." sentences that state nothing about you.
+  quiet_fact_skip: ["not sure", "wondering", "looking for ", "asking", "going to ask", "just saying"]
   small_talk_starts:
     - "i'm back"
     - "i'm home"

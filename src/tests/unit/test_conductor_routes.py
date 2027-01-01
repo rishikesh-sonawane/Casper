@@ -62,9 +62,9 @@ GOLDENS: tuple[tuple[str, str, ReasonCode], ...] = (
     ("My name is Rishi", "memory_access", ReasonCode.MEMORY_STORE),
     ("Call me sir", "memory_access", ReasonCode.MEMORY_STORE),
     ("Save that my sister's birthday is on 5 March", "memory_access", ReasonCode.MEMORY_STORE),
-    ("Hey Casper, I'm allergic to peanuts", "memory_access", ReasonCode.MEMORY_STORE),
-    ("Actually I'm moving to Pune in March", "memory_access", ReasonCode.MEMORY_STORE),
-    ("I am vegetarian", "memory_access", ReasonCode.MEMORY_STORE),
+    ("Hey Casper, I'm allergic to peanuts", "chat", ReasonCode.KEYWORD_FALLBACK),
+    ("Actually I'm moving to Pune in March", "chat", ReasonCode.KEYWORD_FALLBACK),
+    ("I am vegetarian", "chat", ReasonCode.KEYWORD_FALLBACK),
     # --- memory recall
     ("What did I ask you to remember?", "memory_access", ReasonCode.MEMORY_RECALL),
     ("Do you know my mom's name?", "memory_access", ReasonCode.MEMORY_RECALL),
@@ -239,3 +239,19 @@ class TestFastPathOrder:
 def test_intent_module_still_owns_the_predicates():
     assert intent.is_memory_request("Remember that I love jazz")
     assert not intent.is_memory_request("hello there")
+
+
+@pytest.mark.parametrize(
+    ("said", "kept"),
+    [
+        ("Yes, I'm looking forward to getting a job or doing some freelancing work", True),
+        ("I am vegetarian", True),
+        ("I'm back from my walk.", False),
+        ("I'm not sure about that", False),
+        ("I'm looking for a good book", False),
+        ("Explain it like I'm five", False),
+        ("Remember that I am vegetarian", False),  # said aloud, so not quiet
+    ],
+)
+def test_facts_said_in_passing(said: str, kept: bool) -> None:
+    assert intent.is_quiet_fact(said) is kept

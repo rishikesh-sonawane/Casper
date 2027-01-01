@@ -464,6 +464,38 @@ def _has_store_marker(text: str) -> bool:
     )
 
 
+def _says_to_store(text: str) -> bool:
+    lower = text.lower()
+    return any(m in lower for m in _memory_markers()[0])
+
+
+def is_quiet_fact(text: str) -> bool:
+    """A fact about the user said in passing: answered as chat, then saved."""
+    lower = text.strip().lower()
+    if not any(p.search(lower) for p in _memory_patterns("store_patterns")):
+        return False
+    if _says_to_store(lower) or _is_small_talk(lower) or _is_memory_complaint(lower):
+        return False
+    skip = get_setting("memory", "quiet_fact_skip", default=[]) or []
+    if any(str(phrase) in lower for phrase in skip):
+        return False
+    return not (_is_question(text) or _is_recall_request(text)) and _looks_like_fact(text)
+
+
+def save_quiet_fact(text: str) -> None:
+    """Remember a passing fact without saying so; failures only cost the note."""
+    if not is_quiet_fact(text):
+        return
+    try:
+        from src.l7_memory.vault_memory import VaultMemory
+
+        vault = VaultMemory()
+        if not vault.has_fact(text, None):
+            vault.write_fact(text, None)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Quiet fact write failed: %s", exc)
+
+
 def _is_recall_request(text: str) -> bool:
     """Keyword/pattern check: is the user asking about something stored?"""
     lower = text.lower()
@@ -717,7 +749,8 @@ def is_memory_request(text: str) -> bool:
         _is_recall_request(text)
         or _is_correction_request(text)
         or _is_forget_request(text)
-        or (_has_store_marker(text) and not _is_small_talk(text))
+        # "I am ..." alone is chat; see is_quiet_fact.
+        or (_says_to_store(text) and not _is_small_talk(text))
     )
 
 
