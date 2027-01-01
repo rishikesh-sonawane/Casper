@@ -46,9 +46,9 @@ class TestTakeCompleteSentences:
 class TestLLMProcessor:
     def test_defaults_from_config(self):
         proc = LLMProcessor()
-        assert proc.provider == "groq"
-        assert proc.model == "openai/gpt-oss-120b"
-        assert proc.host == "https://api.groq.com/openai/v1"
+        assert proc.provider == "gemini"
+        assert proc.model == "gemini-3.1-flash-lite"
+        assert proc.host == "https://generativelanguage.googleapis.com/v1beta/openai"
         assert proc.system_prompt  # loaded from config/system_prompts.json
         assert "function calling" not in proc.system_prompt.lower()
         assert "use function calling" not in proc.system_prompt.lower()

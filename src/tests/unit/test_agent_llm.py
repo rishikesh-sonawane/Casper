@@ -49,8 +49,8 @@ class _FakeAgentLLM(AgentLLM):
 class TestAgentConfig:
     def test_coding_agent_reads_cloud_settings(self):
         llm = AgentLLM("coding")
-        assert llm.provider == "groq"
-        assert llm.model == "openai/gpt-oss-120b"
+        assert llm.provider == "gemini"
+        assert llm.model == "gemini-3.1-flash-lite"
         assert llm.gateway is not None
         assert llm.gateway.temperature == 0.2
         assert llm.gateway.max_tokens == 1800
@@ -61,8 +61,8 @@ class TestAgentConfig:
 
     def test_research_agent_reads_cloud_settings(self):
         llm = AgentLLM("research")
-        assert llm.provider == "groq"
-        assert llm.model == "openai/gpt-oss-120b"
+        assert llm.provider == "gemini"
+        assert llm.model == "gemini-3.1-flash-lite"
         assert llm.gateway is not None
         assert llm.gateway.max_tokens == 1000
         assert llm.gateway.entries[0].timeout_s == 90
@@ -71,7 +71,7 @@ class TestAgentConfig:
         llm = AgentLLM("coding")
         assert llm.gateway is not None
         providers = [entry.provider for entry in llm.gateway.entries]
-        assert providers[0] == "groq"
+        assert providers[0] == "gemini"
         assert len(providers) > 1
 
     def test_cloud_complete_returns_content(self, monkeypatch):

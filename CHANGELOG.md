@@ -4,6 +4,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- **Google is now the first model (2027-01-01)**: `gemini-3.1-flash-lite`, then Groq, then local Ollama, for chat, code and research. A provider that is out of requests or rejects its key is skipped for a while instead of being tried on every turn.
+
 ### Added
 - **Motion (2027-01-01)**: a drop layer for files, and short entrances for new messages, chips, the briefing and the status line; one pulse when a reminder rings.
 - **"Hey Casper" works (2027-01-01, roadmap 1.9)**: with the wake button on, short utterances are transcribed on this Mac and matched against `wake_word.phrases`; a miss is heard once more at a steady volume. Checked live through the Mac's microphone. Voice recordings are git-ignored.

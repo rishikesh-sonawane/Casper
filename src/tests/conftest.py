@@ -91,3 +91,10 @@ def sandbox_executor(tmp_path):
     executor.max_addr_bytes = 2 * 1024**3
     executor.root = tmp_path
     return executor
+
+
+@pytest.fixture(autouse=True)
+def _no_provider_cooling():
+    from src.l3_llm.gateway import _COOLING
+
+    _COOLING.clear()

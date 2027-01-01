@@ -304,12 +304,14 @@ llm:
   #   openai  -> OpenAI API (needs OPENAI_API_KEY)
   # Any OpenAI-compatible endpoint works: add a block under `llm` with
   # base_url + model + api_key_env.
-  provider: groq
+  # Google first: 500 free requests a day against Groq's 100, and the only one of
+  # the two with a full quality score (docs/quality/README.md).
+  provider: gemini
   # Every cloud call walks one chain: the provider above first, then these
   # fallbacks, each attempt with its own deadline. `gateway: legacy` restores
   # the single-provider client from before P3.
   gateway: litellm
-  fallback_chain: [groq, gemini, ollama]
+  fallback_chain: [gemini, groq, ollama]
   gateway_timeout_s: 45
   # Per-1M-token USD overrides, only where litellm's own price table is wrong
   # or missing. Unpriced calls are recorded as unpriced, never as free.
@@ -328,10 +330,13 @@ llm:
     # A 429 states how long its window needs. Retrying sooner fails again, so
     # wait the hint when it fits under this ceiling and fail fast when it does
     # not — a voice turn must not stall for a minute.
-    max_wait_s: 20.0
+    max_wait_s: 3.0
     # Waiting exactly the stated hint retried into another 429; this margin
     # clears the rolling window.
     hint_buffer_s: 2.0
+    # A provider that is out of requests or rejects its key is skipped this long
+    # (or as long as it asks) instead of being tried again on every turn.
+    cooldown_s: 300
   groq:
     base_url: https://api.groq.com/openai/v1
     model: openai/gpt-oss-120b
@@ -351,15 +356,15 @@ llm:
   # either agent offline (uses the names in config/models.yaml).
   agents:
     coding:
-      provider: groq
-      model: openai/gpt-oss-120b
+      provider: gemini
+      model: gemini-3.1-flash-lite
       temperature: 0.2
       max_tokens: 1800
       reasoning_effort: low
       timeout_s: 120
     research:
-      provider: groq
-      model: openai/gpt-oss-120b
+      provider: gemini
+      model: gemini-3.1-flash-lite
       temperature: 0.3
       max_tokens: 1000
       reasoning_effort: low

@@ -309,6 +309,29 @@ def get_ledger() -> CostLedger:
     return _LEDGER
 
 
+# (provider, model) -> monotonic time before which it is not tried again.
+_COOLING: dict[tuple[str, str], float] = {}
+
+
+def _usable(entries: list[ChainEntry]) -> list[ChainEntry]:
+    """Skip providers still cooling down, unless that would leave none."""
+    now = time.monotonic()
+    ready = [e for e in entries if _COOLING.get((e.provider, e.model), 0.0) <= now]
+    return ready or entries
+
+
+def _cool_down(entry: ChainEntry, exc: ProviderError) -> None:
+    status, hint = exc.status_code, exc.retry_after_s
+    default = float(get_setting("llm", "retry", "cooldown_s", default=300))
+    if status in (401, 403):
+        seconds = default
+    elif status == 429:
+        seconds = default if hint is None else hint
+    else:
+        return
+    _COOLING[(entry.provider, entry.model)] = time.monotonic() + seconds
+
+
 @dataclass
 class LLMGateway:
     """Tries each provider in order and settles the call in the ledger."""
@@ -379,7 +402,7 @@ class LLMGateway:
     ) -> Iterator[str]:
         """Yield content deltas, falling back only before the first token."""
         reasons: list[str] = []
-        for entry in self.entries:
+        for entry in _usable(self.entries):
             attempt = 0
             while True:
                 attempt += 1
@@ -422,6 +445,7 @@ class LLMGateway:
                         )
                         time.sleep(wait)
                         continue
+                    _cool_down(entry, exc)
                     logger.warning("Provider %s unavailable: %s", entry.provider, exc)
                     reasons.append(f"{entry.provider}: {_short(exc)}")
                     break
@@ -442,7 +466,7 @@ class LLMGateway:
         max_tokens: int | None = None,
     ) -> dict[str, Any]:
         reasons: list[str] = []
-        for entry in self.entries:
+        for entry in _usable(self.entries):
             attempt = 0
             while True:
                 attempt += 1
@@ -469,6 +493,7 @@ class LLMGateway:
                         )
                         time.sleep(wait)
                         continue
+                    _cool_down(entry, exc)
                     logger.warning("Provider %s unavailable: %s", entry.provider, exc)
                     reasons.append(f"{entry.provider}: {_short(exc)}")
                     break

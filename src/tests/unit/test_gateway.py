@@ -87,11 +87,11 @@ class TestChain:
     def test_config_chain_resolves_each_provider(self, monkeypatch):
         monkeypatch.setattr(gw, "get_env", lambda name, default="": {"GROQ_API_KEY": "gsk"}.get(name, default))
         entries = chain_entries()
-        assert [entry.provider for entry in entries] == ["groq", "gemini", "ollama"]
-        assert entries[0].model == "groq/openai/gpt-oss-120b"
-        assert entries[0].ready is True
-        assert entries[1].model == "gemini/gemini-3.1-flash-lite"
-        assert entries[1].ready is False
+        assert [entry.provider for entry in entries] == ["gemini", "groq", "ollama"]
+        assert entries[0].model == "gemini/gemini-3.1-flash-lite"
+        assert entries[0].ready is False
+        assert entries[1].model == "groq/openai/gpt-oss-120b"
+        assert entries[1].ready is True
         # The local provider needs no key: it is the offline floor of the chain.
         assert entries[2].model.startswith("ollama/")
         assert entries[2].ready is True
@@ -111,7 +111,7 @@ class TestChain:
     def test_configured_provider_is_always_the_head(self):
         # Health and the caller use this function, so the advertised order must
         # be the order actually tried.
-        assert chain_entries()[0].provider == "groq"
+        assert chain_entries()[0].provider == "gemini"
         assert chain_entries(provider="ollama")[0].provider == "ollama"
 
     def test_duplicate_providers_appear_once(self):
@@ -382,7 +382,7 @@ class TestHealthStatus:
         status = gateway_status()
 
         assert status["mode"] in {"litellm", "legacy"}
-        assert next(entry["provider"] for entry in status["chain"]) == "groq"
+        assert next(entry["provider"] for entry in status["chain"]) == "gemini"
         assert status["spend"]["cost_usd"] == pytest.approx(0.25)
         assert status["spend"]["calls"] == 1
 
@@ -396,3 +396,14 @@ class TestHealthStatus:
         status = gateway_status()
         assert status["chain"] == []
         assert status["spend"] == {}
+
+
+def test_a_provider_out_of_requests_is_not_tried_again(tmp_path: Path) -> None:
+    limit = ProviderError("limit", status_code=429, retry_after_s=840.0)
+    fake = FakeLLM([limit, response("ok"), response("ok")])
+    gateway = make_gateway(tmp_path, fake)
+
+    gateway.complete(messages())
+    gateway.complete(messages())
+
+    assert [str(call["model"]).split("/")[0] for call in fake.calls] == ["groq", "gemini", "gemini"]

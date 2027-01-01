@@ -210,7 +210,7 @@ class TestHealthEndpoint:
         # expired key or a spent quota is the likeliest reason a turn goes quiet.
         llm = body["llm"]
         assert llm["mode"] in {"litellm", "legacy"}
-        assert next(entry["provider"] for entry in llm["chain"]) == "groq"
+        assert next(entry["provider"] for entry in llm["chain"]) == "gemini"
         assert "cost_usd" in llm["spend"]
 
     def test_health_survives_an_unavailable_gateway(
