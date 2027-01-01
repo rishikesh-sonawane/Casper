@@ -63,7 +63,7 @@ Status: ✅ done · 🔨 in progress · ⬜ to do · 🙋 needs the user
 
 | # | Item | Accepted when | Status |
 |---|---|---|---|
-| 5.1 | SearXNG starts when needed, then stops | No manual step; nothing left running | ⬜ |
+| 5.1 | SearXNG starts when needed, then stops | No manual step; nothing left running | ✅ 2027-01-01: live research started SearXNG (all four sections got results, reply in 50 s) and stopping Casper removed the container; idle stop after 10 min is unit-tested. Only if Docker is already running, else DuckDuckGo |
 | 5.2 | Quick mode, live progress, cancel button | Simple question under 10 s | 🔨 2027-01-01: live progress and cancel done; quick mode not |
 | 5.3 | Check that sources support their claims | A planted unsupported claim is caught | ⬜ |
 | 5.4 | Multi-file edits with a diff and approval | Nothing is written before a yes | ⬜ |

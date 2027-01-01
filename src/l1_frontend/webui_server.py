@@ -43,6 +43,7 @@ from src.l5_orchestration.session import (
     session_scope,
 )
 from src.l6_agents.coding_agent.artifacts import get_artifact_store
+from src.l6_agents.research import searxng_service
 from src.l7_memory.user_profile import read_user_name
 from src.l8_output.tts_engine import sanitize_for_speech
 from src.shared import progress
@@ -200,6 +201,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         watcher.cancel()
+        await asyncio.to_thread(searxng_service.stop)
 
 
 def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:

@@ -799,6 +799,10 @@ research:
     searxng:
       # Local container from docker/searxng; scripts/searxng.sh starts it.
       base_url: http://127.0.0.1:8081
+      # Started by research when Docker is already running (never opens Docker),
+      # and stopped after this long without a search, or when Casper stops.
+      auto_start: true
+      idle_stop_s: 600
     # Keyed vendor adapter: filled in only when a key exists. `endpoint` is
     # called with ?q=<query>&count=<n>, and the key is sent as X-API-KEY; the
     # response JSON is read through `results_path` / `title` / `url` / `snippet`.

@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import requests
 
+from src.l6_agents.research import searxng_service
 from src.shared.logging_config import get_logger
 from src.shared.utils import get_env, get_setting
 
@@ -261,6 +262,8 @@ def search(
         if provider is None:
             logger.warning("Unknown search provider %r", name)
             continue
+        if name == "searxng":
+            searxng_service.ensure_running()
         try:
             hits = provider(query, max_results=limit)
         except Exception as exc:  # noqa: BLE001 — one dead provider is not fatal

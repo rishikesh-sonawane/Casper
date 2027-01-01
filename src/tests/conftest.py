@@ -98,3 +98,11 @@ def _no_provider_cooling():
     from src.l3_llm.gateway import _COOLING
 
     _COOLING.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_docker(monkeypatch):
+    from src.l6_agents.research import searxng_service
+
+    monkeypatch.setattr(searxng_service, "_healthy", lambda: False)
+    monkeypatch.setattr(searxng_service, "_docker_running", lambda: False)

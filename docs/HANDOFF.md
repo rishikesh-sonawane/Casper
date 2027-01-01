@@ -19,7 +19,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 | Hearing | 11 of 13 test clips. A 0.9 s pause splits a question; very quiet speech is misheard |
 | Conversation | Remembers earlier turns and knows today's date. "Sorry, I meant ..." is mostly understood on the small test model |
 | Memory | Store, recall and forget work |
-| Research | Works with cited sources; slow (about 35 s). SearXNG must be started by hand |
+| Research | Works with cited sources; slow (about 35 s). SearXNG starts by itself when Docker is running |
 | Coding | Runs Python in a macOS sandbox with no network. Not yet scored on the normal model |
 | Models | Google (`gemini-3.1-flash-lite`, 500 free a day), then Groq (`gpt-oss-120b`, 100 a day), then local Ollama. A provider out of requests or with a bad key is skipped. The user wants whichever scores better first: compare once the Groq score exists |
 | "Hey Casper" | Works (`wake_word.engine: words`, no trained model). Woke twice live through the Mac's speakers and microphone, and from the user's recordings (`data/wake_samples/`, git-ignored). Not yet tried with the user speaking live or across the room. The question must be said after the chime, and follow-ups need no phrase until 8 s of quiet (roadmap 1.6, run live) |
@@ -47,7 +47,7 @@ Untrusted text from web pages and notes is ignored; live weather; two jobs in on
 
 ## Next steps
 
-Asked 2027-01-01: finish roadmap section 1 and 5.1, in this order: 5.1, 1.3, 1.5, 1.8, 1.11, 1.7, 1.10. Commit each after its tests and live run (approved; no push).
+Asked 2027-01-01: finish roadmap section 1 and 5.1, in this order (5.1 done): 1.3, 1.5, 1.8, 1.11, 1.7, 1.10. Commit each after its tests and live run (approved; no push).
 
 Decisions: SearXNG starts only if Docker is already running, else DuckDuckGo. Backup transcriber is local Whisper. 1.5 recognises the user's voice (speaker model download: confirm name and size first). 1.10 is Qwen3 samples against Kokoro only. "I'm ..." sentences get a normal reply, and clear personal facts are saved quietly.
 
