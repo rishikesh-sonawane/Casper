@@ -47,7 +47,7 @@ Untrusted text from web pages and notes is ignored; live weather; two jobs in on
 
 ## Next steps
 
-Roadmap section 1 and 5.1 were worked through on 2027-01-01 (commits on `main`, not pushed). Still open: 1.3 (median about 0.9–1.3 s, target under 1 s), 1.5 (voice matching is off until the user records 30 s), 1.9 (a day of real use, across the room), 1.10 (the user picks a voice). Then section 2.
+Roadmap section 1 and 5.1 were worked through on 2027-01-01 (commits on `main`, not pushed). Still open: 1.3 (median about 0.9–1.3 s, target under 1 s), 1.5 (voice matching is off until the user records 30 s), 1.9 (a day of real use, across the room). Then section 2.
 
 A Groq full-score job from an earlier session is waiting for requests (about 2027-01-02 morning). It scores an old copy with the old prompt, so compare it with Google's 40/48 of 16:10 (a gap of about 3 is chance).
 
@@ -55,7 +55,6 @@ A Groq full-score job from an earlier session is waiting for requests (about 202
 
 - Restart Casper and reload the page. The shell exports an old `GEMINI_API_KEY` that overrides `.env` and fails with 401: `unset GEMINI_API_KEY` first.
 - Record 30 s of speech and run `scripts/enroll_voice.py` on it (voice matching is off until then), then re-measure and try interrupting over speakers with a TV or another person.
-- Listen to the two voice samples and pick.
 - History cleanup (including the fake entry in `Research Threads.md`): at the very end, after all development and testing.
 - Roadmap items marked 🙋 need recordings, installs, keys, permissions or downloads.
 

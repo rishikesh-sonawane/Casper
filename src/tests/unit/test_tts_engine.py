@@ -176,7 +176,7 @@ class TestQwen3Backend:
         assert backend.load() is True
         assert backend.loaded is True
         assert backend.synthesize("Hello") is not None
-        assert calls[0]["speaker"] == "Ryan"
+        assert calls[0]["speaker"] == "Aiden"
         assert calls[0]["language"] == "English"
         assert calls[0]["stream"] is False
 
@@ -252,15 +252,15 @@ class TestTTSEngine:
 
     def test_load_model_handles_missing_kokoro(self, monkeypatch):
         monkeypatch.setitem(sys.modules, "kokoro_mlx", None)
-        engine = TTSEngine()
+        engine = TTSEngine(provider="kokoro")
         engine.load_model()  # should not raise
         assert engine.loaded is False
 
     def test_defaults(self):
         engine = TTSEngine()
-        assert engine.provider == "kokoro"
+        assert engine.provider == "qwen3"
         assert engine.fallback_provider == "kokoro"
-        assert engine.voice == "bm_lewis"
+        assert engine.voice == "Aiden"
         assert engine.sample_rate == 24000
 
     def test_overrides_wins(self):

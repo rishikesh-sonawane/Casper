@@ -60,7 +60,7 @@ class TestSpeechConfigWiring:
 
     def test_tts_engine_reads_voice_and_rate_from_config(self):
         engine = TTSEngine()
-        assert engine.voice == "bm_lewis"
+        assert engine.voice == "Aiden"
         assert engine.sample_rate == 24000
 
     def test_tts_override_wins(self):

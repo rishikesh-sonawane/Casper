@@ -228,7 +228,7 @@ audio:
   pcm_buffer_ms: 2000
   # TTS backend: kokoro (default) | qwen3. Switch to qwen3 only after an A/B
   # listening test; the fallback is used when the selected backend can't load.
-  tts_provider: kokoro
+  tts_provider: qwen3
   tts_fallback_provider: kokoro
   tts_sample_rate: 24000
   # MLX keeps freed buffers for reuse. Left alone it held 8 GB after a few
@@ -252,7 +252,7 @@ audio:
   # Qwen3-TTS 0.6B CustomVoice (mlx-audio). Needs `mlx-audio` + the model.
   qwen3:
     model: mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-6bit
-    voice: Ryan
+    voice: Aiden
     language: English
     streaming_interval: 0.32
     # Optional style instruction for CustomVoice (tone, pace, pitch, accent).

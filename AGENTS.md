@@ -28,6 +28,13 @@ The repo (code + this folder) is the source of truth. When memory and code confl
 - **Scope**: only do what was asked. Don't expand scope, "improve" unrelated code, or add unrequested files.
 - **When you are about to decide**: if you catch yourself choosing between options, list the options and ask which one the user wants.
 
+**Before downloading or installing anything** (model, package, tool):
+
+1. Check it works on this device: Apple Silicon Mac, 16 GB RAM, macOS, `.venv-tts` (Python 3.12), free disk.
+2. Estimate its memory use, **added to the whole Casper suite** running at once (server with speech models, the browser, Docker/SearXNG, Ollama if used). Measure Casper with `footprint -p <pid>`; `ps` misses GPU memory.
+3. Tell the user both results with the download size, and only download and install if it fits and they approve.
+4. Afterwards, measure the real peak and report it; remove it if it does not fit.
+
 ## 3. Commits — always ask first
 
 **NEVER commit without asking the user first.** Before any commit:

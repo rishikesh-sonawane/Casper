@@ -4,6 +4,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- **New voice (2027-01-01, roadmap 1.10)**: Qwen3-TTS `Aiden`; Kokoro is the fallback.
+
 ### Fixed
 - **Last words are no longer lost (2027-01-01)**: silence is added when a spoken turn ends (`audio.stt_tail_s`).
 - "Casper" stops a reply however the transcriber spells it.
