@@ -133,3 +133,8 @@ def test_a_model_failure_changes_nothing(world, monkeypatch):
     monkeypatch.setattr(chain, "LLMGateway", Down)
     assert "haven't done anything" in chain.handle("find it and save it")
     assert ran == [] and current_session().pending_actions == []
+
+
+@pytest.mark.parametrize("said, answer", [("Yes.", True), ("no", True), ("yeah okay", True), ("mm hmm", False)])
+def test_a_yes_or_no_is_recognised(said, answer):
+    assert chain.answers(said) is answer

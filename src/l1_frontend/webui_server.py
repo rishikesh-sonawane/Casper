@@ -32,7 +32,7 @@ from src.l2_speech.vad_engine import FRAME_SAMPLES
 from src.l2_speech.voice_pipeline import VoicePipeline
 from src.l2_speech.voice_session import VoiceSession, is_backchannel
 from src.l2_speech.wake_session import WakeSession
-from src.l5_orchestration import briefing, documents, reminders
+from src.l5_orchestration import briefing, chain, documents, reminders
 from src.l5_orchestration.processor import make_orchestrator_processor
 from src.l5_orchestration.session import (
     SessionState,
@@ -403,7 +403,11 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
                 clip = _barge_clip(frame)
                 if clip is not None:
                     # Not queued: the reply it is about may still be running.
-                    check = asyncio.create_task(_judge_barge_in(websocket, pipe, clip))
+                    check = asyncio.create_task(
+                        _judge_barge_in(
+                            websocket, pipe, clip, asked=bool(conversation.pending_actions)
+                        )
+                    )
                     checks.add(check)
                     check.add_done_callback(checks.discard)
                     continue
@@ -456,7 +460,9 @@ def _barge_clip(frame: str) -> bytes | None:
         return None  # the worker reports malformed frames
 
 
-async def _judge_barge_in(websocket: WebSocket, pipe: VoicePipeline, clip: bytes) -> None:
+async def _judge_barge_in(
+    websocket: WebSocket, pipe: VoicePipeline, clip: bytes, *, asked: bool = False
+) -> None:
     """Tell the client whether what was said over Casper should stop it."""
 
     def hear() -> str:
@@ -465,7 +471,8 @@ async def _judge_barge_in(websocket: WebSocket, pipe: VoicePipeline, clip: bytes
 
     try:
         text = await asyncio.to_thread(hear)
-        stop = not is_backchannel(text)
+        # "Yes" is a mm-hmm over a story, and an answer over "shall I?".
+        stop = not is_backchannel(text) or (asked and chain.answers(text))
         logger.info("Heard over the reply: %r (%s)", text[:60], "stop" if stop else "carry on")
     except Exception:
         logger.exception("Could not check a barge-in; stopping the reply")

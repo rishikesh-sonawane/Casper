@@ -677,7 +677,7 @@ turn_detector:
   backchannels: ["mm", "mmm", "hmm", "mm hmm", "mhm", "uh huh", "huh", "uh", "um", "ah", "oh",
                  "yeah", "yep", "yes", "okay", "ok", "right", "sure", "cool", "nice", "wow",
                  "i see", "got it",
-                 "aha", "hum", "mhn", "m m h m"]   # how the transcriber writes "mm-hmm"
+                 "aha", "hum", "mhn", "m m h m", "uh hu"]   # how the transcriber writes "mm-hmm"
 
 # Per-route deadlines (last-plan.md P1). A turn that passes its deadline stops
 # and answers with `degraded_answer` instead of leaving the user in silence.

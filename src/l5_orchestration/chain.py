@@ -45,6 +45,11 @@ _YES = re.compile(
 _NO = re.compile(r"^\W*(?:no|nope|don't|do not|cancel|never ?mind)\b[\w\s,.!']{0,20}$", re.IGNORECASE)
 
 
+def answers(text: str) -> bool:
+    """A plain yes or no."""
+    return bool(_YES.match(text) or _NO.match(text))
+
+
 def wants(text: str) -> bool:
     """Is this an answer to "shall I?", or a request with two jobs in it?
 
@@ -52,7 +57,7 @@ def wants(text: str) -> bool:
     """
     session = current_session()
     if session.pending_actions:
-        if _YES.match(text) or _NO.match(text):
+        if answers(text):
             return True
         session.pending_actions = []
     if not get_setting("tools_in_chat", "enabled", default=False):
