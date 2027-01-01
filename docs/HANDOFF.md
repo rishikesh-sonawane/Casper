@@ -1,6 +1,6 @@
 # Handoff: read this first
 
-**Updated**: 2027-01-01, 19:25. The only branch is `main`, level with GitHub. Its history was cut to 4 commits at the user's request; the full 145-commit history and an old stash are in `~/Code/Psnl-Projects/casper-history-backup.bundle` (on this Mac only). Restore with `git clone <bundle> -b main`. Commit hashes written in older docs no longer exist in the repository. The old Groq key in the old history has been revoked. When this page and the code disagree, the code wins.
+**Updated**: 2027-01-01, 20:46. The only branch is `main`, level with GitHub. Its history was cut to 4 commits at the user's request; the full 145-commit history and an old stash are in `~/Code/Psnl-Projects/casper-history-backup.bundle` (on this Mac only). Restore with `git clone <bundle> -b main`. Commit hashes written in older docs no longer exist in the repository. The old Groq key in the old history has been revoked. When this page and the code disagree, the code wins.
 
 To resume, say "continue the roadmap". The next step is under [Next steps](#next-steps).
 
@@ -33,7 +33,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Known display gap**: replies show Markdown headings and links as raw text.
 
-**Last full checks**: 2027-01-01: pytest 1152 (unit + integration), ruff (0.16.3) and mypy passed. 31 frontend tests, the build and all 34 browser tests passed (the mic-frames test in `brain.spec.ts` failed earlier on 2027-01-01, passed in the latest run).
+**Last full checks**: 2027-01-01 20:46: pytest (unit + integration), ruff, mypy, 31 frontend tests, the build and 35 browser tests passed.
 
 **GitHub checks** (run on every push to `main`): Code Quality fails because CI installs the latest ruff (0.17.8), which flags 5 unused `noqa` comments in `chain.py`, `reminders.py` and `test_reminders.py`; `black --check` runs after it and has not been reached. Docker Build passes. The web page jobs pass. **The Tests workflow is switched off** (2027-01-01, the user's choice): its Python job appeared to hang on macOS (one earlier run also failed on a PyPI 403). Turn it back on with `gh workflow enable tests.yml`, then read the log. Until then run the checks locally.
 
@@ -47,19 +47,17 @@ Untrusted text from web pages and notes is ignored; live weather; two jobs in on
 
 ## Next steps
 
-Asked 2027-01-01: finish roadmap section 1 and 5.1, in this order (5.1 done): 1.3, 1.5, 1.8, 1.11, 1.7, 1.10. Commit each after its tests and live run (approved; no push).
+Roadmap section 1 and 5.1 were worked through on 2027-01-01 (commits on `main`, not pushed). Still open: 1.3 (median 1.29 s, target under 1 s), 1.5 (needs a real-world try), 1.10 (the user picks a voice), 1.11 (`voice/pause` is misheard). Then section 2.
 
-Decisions: SearXNG starts only if Docker is already running, else DuckDuckGo. Backup transcriber is local Whisper. 1.5 recognises the user's voice (speaker model download: confirm name and size first). 1.10 is Qwen3 samples against Kokoro only. "I'm ..." sentences get a normal reply, and clear personal facts are saved quietly.
-
-A Groq full-score job from an earlier session is waiting for requests (about 2027-01-02 morning); do not run other heavy work on top of it.
+A Groq full-score job from an earlier session is waiting for requests (about 2027-01-02 morning). Compare it with Google's 43/48 to decide which goes first.
 
 ## Waiting for the user
 
-- The user's shell exports an old `GEMINI_API_KEY` that overrides `.env` and fails with 401. Until they `unset` it, start Casper with `env -u GEMINI_API_KEY`.
-- History cleanup (including the fake "history bicycle" entry in the Obsidian note `Research Threads.md`): the user will do it at the very end, after all development and testing.
+- Restart Casper and reload the page. The shell exports an old `GEMINI_API_KEY` that overrides `.env` and fails with 401: `unset GEMINI_API_KEY` first.
+- Record 30 s of speech and run `scripts/enroll_voice.py` on it (only 2.6 s learned so far), then try interrupting over speakers with a TV or another person.
+- Listen to the two voice samples and pick.
+- History cleanup (including the fake entry in `Research Threads.md`): at the very end, after all development and testing.
 - Roadmap items marked 🙋 need recordings, installs, keys, permissions or downloads.
-
-Settled 2027-01-01: "Hey Casper" works for the user, a notification click opens Casper, the two test notes stay, the old Groq key is revoked.
 
 ## Rules the user set
 
