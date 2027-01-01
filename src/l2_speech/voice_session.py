@@ -13,6 +13,7 @@ import re
 import time
 from typing import Any
 
+from src.l2_speech import backup_stt
 from src.l2_speech.smart_turn_detector import shared_detector
 from src.l2_speech.vad_engine import FRAME_SAMPLES
 from src.shared.data_structures import STTResult
@@ -215,6 +216,10 @@ class VoiceSession:
         self._finalized = True
         self.last_finalize_reason = reason
         result: STTResult = self.pipe.stt.end(final=True)
+        text = result.text
+        if not text.strip() and self._speech_frames >= self.min_speech_frames:
+            text = backup_stt.transcribe(bytes(self.audio))
+        result.text = backup_stt.fix_spelling(text)
         logger.info("STT finalized (%s, %d chars): %s", reason, len(result.text), result.text[:120])
         return result
 

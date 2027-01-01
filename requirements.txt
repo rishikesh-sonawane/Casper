@@ -33,6 +33,8 @@ livekit-agents>=0.8
 # Prebuilt wheel ships the C++/MLX core (no build). Git source would need a
 # full C++ core build — avoid it.
 moonshine-voice==0.1.3
+faster-whisper==1.2.1  # backup transcriber
+sherpa-onnx==2.0.4  # recognises the user's voice
 
 # Text-to-speech
 # kokoro-mlx requires Python <3.13 and is pinned in requirements-tts.txt for a

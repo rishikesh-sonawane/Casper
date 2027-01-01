@@ -4,6 +4,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- **Backup transcriber (2027-01-01, roadmap 1.8)**: when Casper hears speech but gets no words, local Whisper tries (`stt.backup_model`). Common misspellings of "Casper" are corrected (`stt.spellings`). Needs `faster-whisper`.
+
 ### Changed
 - **Quicker first word (2027-01-01, roadmap 1.3)**: Google is asked to think as little as possible for chat (`llm.gemini.chat_reasoning_effort`).
 

@@ -201,6 +201,14 @@ context_windows:
   coder_tokens: 32768
   chat_compression_threshold_tokens: 4000
 
+stt:
+  # Local Whisper, used only when the main transcriber heard speech and wrote
+  # nothing. "" turns it off. Weights must already be on disk.
+  backup_model: base
+  # How the transcribers misspell names, corrected in what you said.
+  spellings:
+    Casper: [caspar, kasper, caspa, hespa, casp]
+
 audio:
   sample_rate: 16000
   channels: 1
