@@ -533,12 +533,12 @@ class TestAlwaysOnFrames:
 
         created: list[WakeSession] = []
 
-        def make_session():
+        def make_session() -> WakeSession:
             session = WakeSession(detector=FakeWakeWordDetector(trigger_after=1))
             created.append(session)
             return session
 
-        monkeypatch.setattr("src.l1_frontend.webui_server.WakeSession", make_session)
+        monkeypatch.setattr(webui_server, "_wake_session", lambda pipe: make_session())
         pipe = VoicePipeline(processor=None)
         ws = _FakeWebSocket()
         pcm = base64.b64encode(struct.pack("<1280h", *([100] * 1280))).decode()
@@ -555,7 +555,7 @@ class TestAlwaysOnFrames:
 
     async def test_missing_model_reports_an_error_instead_of_listening(self, monkeypatch):
         monkeypatch.setattr(webui_server, "_wake_sessions", {})
-        monkeypatch.setattr("src.l2_speech.wake_word_detector.WakeWordDetector.load_model", lambda self: None)
+        monkeypatch.setattr("src.l2_speech.wake_word_detector.SpokenWakeDetector.load_model", lambda self: None)
         ws = _FakeWebSocket()
         await webui_server._handle_frame(
             _ws(ws), VoicePipeline(processor=None), json.dumps({"type": "always_on", "enabled": True})

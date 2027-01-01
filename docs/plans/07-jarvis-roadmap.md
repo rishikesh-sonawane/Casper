@@ -25,7 +25,7 @@ Status: ✅ done · 🔨 in progress · ⬜ to do · 🙋 needs the user
 | 1.6 | Follow-ups without the wake word | A second question within a few seconds is answered | ⬜ |
 | 1.7 | Persona prompt: fewer rules, example conversations | Preferred over the old prompt on the 1.4 set | ⬜ |
 | 1.8 | Backup transcriber and custom vocabulary | Clips Moonshine drops are recovered; "Casper" is spelled right | ⬜ 🙋 model download |
-| 1.9 | "Hey Casper" wake word | See `04-hey-casper-wake-word.md` | 🙋 recordings, installs |
+| 1.9 | "Hey Casper" wake word | See `04-hey-casper-wake-word.md` | 🔨 2027-01-01: works by transcribing short utterances (no training), a miss heard once more at a steady volume. The user's takes wake it in 5 of 6 volume and noise versions (one take is borderline: the plainest version misses it), 8–9 of 9 computer voices; 0 false wakes in 70 near phrases ("hey Kasper ..." still starts with the phrase and wakes). Needs a day of real use, across the room too. Woke twice live through the Mac's speakers and microphone. Say the question after the chime |
 | 1.10 | Kokoro vs Qwen3 voice; free speech-to-speech trial | The user picks after listening | 🙋 |
 
 ## 2. Thinking and tools

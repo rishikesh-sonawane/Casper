@@ -22,7 +22,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 | Research | Works with cited sources; slow (about 35 s). SearXNG must be started by hand |
 | Coding | Runs Python in a macOS sandbox with no network. Not yet scored on the normal model |
 | Models | Groq (`gpt-oss-120b`), then Google (`gemini-3.1-flash-lite`, 500 a day), then local Ollama. Groq is free for 100 requests a day per model and refills gradually. The user may move off Groq as primary |
-| "Hey Casper" | Not working: no trained model yet, needs the user's recordings |
+| "Hey Casper" | Works from the transcriber's text, tested with the user's 4 recorded takes (`data/wake_samples/`, git-ignored). No trained model |
 | Daily features | History, Memory page, timers and reminders with Mac notifications, copy/edit/ask again, research progress and stop, light by time of day, attach PDF or text, morning briefing, menu bar app (`make menubar`). Images in attachments are postponed |
 | Email, screen | Not built (roadmap section 3) |
 | Docker | Existing image started and passed its health check with the new files mounted. Full rebuild not tested; the container cannot reach Ollama |

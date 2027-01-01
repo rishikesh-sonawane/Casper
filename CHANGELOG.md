@@ -6,6 +6,7 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ### Added
 - **Motion (2027-01-01)**: a drop layer for files, and short entrances for new messages, chips, the briefing and the status line; one pulse when a reminder rings.
+- **"Hey Casper" works (2027-01-01, roadmap 1.9)**: with the wake button on, short utterances are transcribed on this Mac and matched against `wake_word.phrases`; a miss is heard once more at a steady volume. Checked live through the Mac's microphone. Voice recordings are git-ignored.
 - **"Yes" and "uh huh" over a reply (2027-01-01)**: "yes" said over "shall I?" now counts, and "uh huh" (heard as "uh hu") no longer stops a reply.
 - **A reminder no longer echoes (2027-01-01)**: with Casper open in two places, each read it aloud. Now only the page you used last speaks; the others show it.
 - **Two jobs in one request (2027-01-01, roadmap 2.1)**: "look up the weather in Pune and save it in a note" now does both. Casper looks things up on its own and asks one "shall I?" before writing, reminding, remembering or opening anything. Switch: `tools_in_chat.enabled`.

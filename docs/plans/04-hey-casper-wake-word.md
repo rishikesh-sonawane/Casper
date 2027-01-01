@@ -1,6 +1,7 @@
 # 04 — Custom “Hey Casper” Wake Word
 
 **Status**: Phases 0–1 implemented (2026-12-12 / 2026-12-25); Phases 2–4 pending (G7–G9)
+**Interim (2027-01-01)**: `wake_word.engine: words` wakes on the transcriber's text, so the phrase works without this training. Keep this plan for lower CPU use or if that proves unreliable.
 **Complexity**: L (blocked on recordings, multi-GB training data, and a trainer repair)
 **Estimated effort**: 3–5 days (mostly data/training, not code)
 **Risk**: High (data volume, synthetic-vs-real mismatch, false accepts, trainer gaps)

@@ -32,6 +32,7 @@ from src.l2_speech.vad_engine import FRAME_SAMPLES
 from src.l2_speech.voice_pipeline import VoicePipeline
 from src.l2_speech.voice_session import VoiceSession, is_backchannel
 from src.l2_speech.wake_session import WakeSession
+from src.l2_speech.wake_word_detector import SpokenWakeDetector
 from src.l5_orchestration import briefing, chain, documents, reminders
 from src.l5_orchestration.processor import make_orchestrator_processor
 from src.l5_orchestration.session import (
@@ -480,6 +481,17 @@ async def _judge_barge_in(
     await _send(websocket, {"type": "barge_verdict", "interrupt": stop})
 
 
+def _wake_session(pipe: VoicePipeline) -> WakeSession:
+    if get_setting("wake_word", "engine", default="model") != "words":
+        return WakeSession()
+
+    def hear(clip: bytes) -> str:
+        pipe.load_models()
+        return str(pipe.stt.transcribe(clip, final=True).text)
+
+    return WakeSession(SpokenWakeDetector(hear))
+
+
 def _cancel_turn(websocket: WebSocket) -> asyncio.Task[None] | None:
     """Stop this connection's reply, if one is running."""
     turn = _turns.pop(id(websocket), None)
@@ -850,7 +862,7 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
     elif msg_type == "always_on":
         key = id(websocket)
         if payload.get("enabled"):
-            wake = WakeSession()
+            wake = _wake_session(pipe)
             if not await asyncio.to_thread(wake.prepare):
                 await _send(
                     websocket,
@@ -871,7 +883,7 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         pcm = base64.b64decode(payload.get("pcm", ""))
         if payload.get("mode") == "wake":
             listener = _wake_sessions.get(id(websocket))
-            if listener is not None and listener.add_pcm(pcm):
+            if listener is not None and await asyncio.to_thread(listener.add_pcm, pcm):
                 await _send(websocket, {"type": "wake"})
                 await _send(websocket, {"type": MessageType.STATUS.value, "state": "listening"})
             return

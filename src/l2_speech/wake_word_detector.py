@@ -10,6 +10,9 @@ reads the ``hey jarvis`` fallback when the custom model is missing.
 from __future__ import annotations
 
 import logging
+import re
+from collections import deque
+from collections.abc import Callable
 from typing import Any
 
 from src.shared.logging_config import get_logger
@@ -87,3 +90,91 @@ class WakeWordDetector:
         if triggered:
             logger.info("Wake word triggered")
         return triggered
+
+
+VAD_BYTES = 512 * 2  # what Silero takes at 16 kHz
+_PRE_ROLL = 10  # frames (0.3 s) kept from before the voice starts
+_END_QUIET = 12  # frames (0.4 s) of quiet that end an utterance
+_MAX_FRAMES = 160  # 5 s: a wake phrase is at the start, the rest is not needed
+_MIN_SPEECH = 5
+
+
+class SpokenWakeDetector:
+    """Hears "Hey Casper" by transcribing short utterances; needs no trained model.
+
+    The VAD waits for a voice, so nothing is transcribed in a quiet room. Words
+    that are not the wake phrase are neither logged nor kept.
+    """
+
+    def __init__(self, transcribe: Callable[[bytes], str], vad: Any | None = None) -> None:
+        self.transcribe = transcribe
+        self.vad = vad
+        phrases = get_setting("wake_word", "phrases", default=["hey casper"])
+        self._phrases = tuple(" ".join(str(p).lower().split()) for p in phrases)
+        self._retry_peak = int(get_setting("wake_word", "retry_peak", default=8000))
+        self._pending = bytearray()
+        self._before: deque[bytes] = deque(maxlen=_PRE_ROLL)
+        self._utterance: list[bytes] = []
+        self._speech = self._quiet = 0
+        self._skip = False
+
+    def load_model(self) -> None:
+        if self.vad is None:
+            from src.l2_speech.vad_engine import VADEngine
+
+            self.vad = VADEngine()
+        if not self.vad.loaded:
+            self.vad.load_model()
+
+    @property
+    def loaded(self) -> bool:
+        return self.vad is not None and bool(self.vad.loaded)
+
+    def process_frame(self, pcm: bytes) -> bool:
+        """True once an utterance that starts with the wake phrase has ended."""
+        assert self.vad is not None
+        self._pending.extend(pcm)
+        heard = False
+        while len(self._pending) >= VAD_BYTES:
+            frame = bytes(self._pending[:VAD_BYTES])
+            del self._pending[:VAD_BYTES]
+            heard = self._step(frame, self.vad.process_frame(frame) > self.vad.threshold) or heard
+        return heard
+
+    def _step(self, frame: bytes, voiced: bool) -> bool:
+        self._quiet = 0 if voiced else self._quiet + 1
+        if self._skip:  # the rest of a long stretch of talk
+            self._skip = self._quiet < _END_QUIET
+            return False
+        if not self._utterance:
+            if voiced:
+                self._utterance = [*self._before, frame]
+                self._speech = 1
+            self._before.append(frame)
+            return False
+        self._utterance.append(frame)
+        self._speech += voiced
+        long = len(self._utterance) >= _MAX_FRAMES
+        if self._quiet < _END_QUIET and not long:
+            return False
+        audio, self._utterance = b"".join(self._utterance), []
+        self._before.clear()
+        self._skip = long
+        if self._speech < _MIN_SPEECH:
+            return False
+        # The same words can be misheard at one volume and caught at another.
+        if not (self._is_phrase(audio) or self._is_phrase(self._levelled(audio))):
+            return False
+        logger.info("Wake phrase heard")
+        return True
+
+    def _is_phrase(self, audio: bytes) -> bool:
+        said = " ".join(re.findall(r"[a-z']+", self.transcribe(audio).lower()))
+        return any(said == p or said.startswith(p + " ") for p in self._phrases)
+
+    def _levelled(self, audio: bytes) -> bytes:
+        import numpy as np
+
+        pcm = np.frombuffer(audio, dtype="<i2").astype(float)
+        gain = min(self._retry_peak / max(float(np.abs(pcm).max()), 1.0), 20.0)
+        return np.clip(pcm * gain, -32768, 32767).astype("<i2").tobytes()

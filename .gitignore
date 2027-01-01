@@ -66,3 +66,6 @@ coverage.xml
 .idea/
 .vscode/
 *.swptmp-logs.log
+
+# The user's own voice recordings (the repository is public).
+data/wake_samples/
