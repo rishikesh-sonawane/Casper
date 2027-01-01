@@ -4,6 +4,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+- **From a live test (2027-01-01)**: reminders are understood with "uh", "no", "on 9:20 pm", "9 21 cm" and "remind me two ..."; chat no longer claims to have noted a reminder or to be watching for news; research searches the topic you asked for and does not read out headings or source numbers.
+
 ### Changed
 - **New voice (2027-01-01, roadmap 1.10)**: Qwen3-TTS `Aiden`; Kokoro is the fallback.
 

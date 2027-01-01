@@ -882,8 +882,10 @@ research:
 chat:
   reminder_claim_patterns:
     - '\b(?:i''ll|i will)\s+(?:remind|wake)\s+you\b'
-    - '\b(?:i|i''ve|i have|i''ll|i will)\s+(?:just\s+)?(?:set|created|scheduled|started|added|set up)\s+(?:a|an|your|the|that)\s+(?:[\w-]+\s+){0,2}(?:timer|alarm|reminder)\b'
+    - '\b(?:i|i''ve|i have|i''ll|i will)\s+(?:just\s+)?(?:set|created|scheduled|started|added|set up|noted?|add|made|make)\s+(?:a|an|your|the|that)\s+(?:[\w-]+\s+){0,2}(?:timer|alarm|reminder)\b'
     - '\b(?:timer|alarm|reminder)\s+(?:is|has been)\s+(?:now\s+)?set\b'
+  watch_claim_patterns:
+    - '\b(?:i''ll|i will)\s+(?:keep\s+(?:an\s+eye|you\s+(?:posted|updated|informed))|let\s+you\s+know\s+(?:when|once|as soon as)|watch\s+(?:for|out)|monitor)\b'
   save_claim_patterns:
     - '\b(?:i|i''ve|i have)\s+(?:just\s+)?(?:saved|stored|noted|recorded|written down)\b'
     - '\b(?:i|i''ve|i have)\s+(?:just\s+)?(?:updated|corrected|amended|removed|forgotten)\s+(?:that|it|this|your)\b'

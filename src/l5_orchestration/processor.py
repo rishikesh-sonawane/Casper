@@ -41,6 +41,21 @@ def _retrieve_context(text: str, *, include_recent: bool = True) -> str:
     return intent._retrieve_context(text, include_recent=include_recent)
 
 
+_ASKED_TOPIC = re.compile(
+    r"^(?:.*[.?!]\s+)?(?:(?:now|so|ok|okay|and|also|casper)[,\s]+)*(?:can|could|would)\s+you\s+(?:please\s+)?"
+    r"(?:research|tell\s+me|look\s+up|find\s+out)(?:\s+(?:about|on))?\s+(?P<topic>.+)$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _research_topic(text: str) -> str:
+    """The subject of the last thing asked, without what was said on the way to it."""
+    match = _ASKED_TOPIC.match(text.strip())
+    if not match or match["topic"].split()[0].lower().strip(".?!") in {"it", "that", "this", "them"}:
+        return text
+    return match["topic"].strip()
+
+
 def _store_turn(text: str, reply: str) -> None:
     """Best-effort persistence of one conversational turn."""
     from src.l5_orchestration.conversation import get_conversation_memory
@@ -373,6 +388,8 @@ class OrchestratorProcessor:
         for voice. The stored thread answer stays complete, so asking for more
         speaks the remainder instead of researching again.
         """
+        # Headings and source numbers belong on the screen, not in speech.
+        output = re.sub(r"^#{1,6} .*$\n*|[ \t]*\[\d+\]", "", output, flags=re.MULTILINE).strip()
         session = current_session()
         limit = self._spoken_limit()
         if limit <= 0 or len(output.strip()) <= limit:
@@ -597,9 +614,10 @@ class OrchestratorProcessor:
                     query, focus=decision.focus, reason=decision.reason
                 )
             else:
-                self.last_research_query = text
+                query = _research_topic(text)
+                self.last_research_query = query
                 self.last_research_answer = None
-                output = await self._run_research(text, reason=decision.reason)
+                output = await self._run_research(query, reason=decision.reason)
             self._remember_research(query, output, topic=decision.topic)
             # Only speech has a listening budget: a typed turn shows and stores
             # the whole report, so a deep report is not seen as its first slice.

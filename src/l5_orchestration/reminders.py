@@ -70,7 +70,7 @@ _DURATION_RE = re.compile(
 )
 _AMPM = r"(?:\s*(?P<ap>[ap])\.?\s?m\b\.?)"
 _CLOCK_RE = re.compile(
-    rf"\b(?:(?:at|for|by)\s+)?(?:"
+    rf"\b(?:(?:at|for|by|on)\s+)?(?:"
     rf"(?P<named>noon|midday|midnight)"
     rf"|(?P<rel>half|quarter|{_NUM})(?:\s+minutes?)?\s+(?P<dir>past|to)\s+(?P<rh>{_NUM}){_AMPM.replace('<ap>', '<rap>')}?"
     rf"|(?P<h>\d{{1,2}})[:.](?P<m>\d{{2}})(?!\d){_AMPM.replace('<ap>', '<cap>')}?"
@@ -85,7 +85,7 @@ _DAY_RE = re.compile(
     re.IGNORECASE,
 )
 _LEAD = (
-    r"^\s*(?:(?:hey|hi|ok|okay|casper|please|so|and|also)[\s,]+)*"
+    r"^\s*(?:(?:hey|hi|ok|okay|casper|please|so|and|also|no|yeah|yes|cool|now|thanks|thank\s+you)[\s,.!]+)*"
     r"(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
 )
 _NOUN = r"(?:timers?|alarms?|reminders?)"
@@ -313,7 +313,7 @@ def parse_when(text: str, now: datetime, kind: str = "reply") -> tuple[datetime 
 
 def _label(text: str) -> str:
     cleaned = re.sub(r"\s+", " ", text).strip(" ,.!?;:")
-    cleaned = re.sub(r"^(?:(?:to|for|about|that|called|named|saying|and|i\s+(?:need|have)\s+to)\s+)+", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^(?:(?:for\s+me|to|for|about|that|called|named|saying|and|i\s+(?:need|have)\s+to)\s+)+", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(?:\s+|^)(?:at|in|for|on|to|please|and)$", "", cleaned, flags=re.IGNORECASE).strip(" ,")
     return cleaned[: int(get_setting("reminders", "max_label_chars", default=160))]
 
@@ -356,8 +356,27 @@ def _is_reply(text: str) -> bool:
     return due is not None and not set(re.findall(r"[a-z']+", rest.lower())) - _REPLY_FILLER
 
 
+def _clean(text: str) -> str:
+    """The request without hesitations and the usual mishearings of a time or "to"."""
+    text = re.sub(r"\b(?:u+h+|u+m+|erm?|hmm+)\b[\s,.…]*", "", text, flags=re.IGNORECASE)
+    # "at 9 21 cm" is 9:21 p.m.
+    text = re.sub(
+        r"\b(at\s+\d{1,2})\s+([0-5]\d)(?!\d|\s*(?:seconds?|minutes?|hours?|days?|%))(\s*cm\b)?",
+        lambda m: f"{m[1]}:{m[2]}{' pm' if m[3] else ''}",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return re.sub(
+        r"\b(remind\s+me)\s+(?:two|too)\s+(?!(?:and|seconds?|minutes?|hours?|days?|weeks?)\b)",
+        r"\1 to ",
+        text,
+        flags=re.IGNORECASE,
+    ).strip()
+
+
 def is_request(text: str) -> bool:
     """Is this about setting, listing or cancelling a timer or reminder?"""
+    text = _clean(text)
     session = current_session()
     if session.reminder_waiting:
         if _is_reply(text):
@@ -429,6 +448,7 @@ def ringing_text(reminder: Reminder) -> str:
 
 def handle(text: str, now: datetime | None = None) -> str | None:
     """Carry out a timer or reminder request; None when ``text`` is not one."""
+    text = _clean(text)
     now = now or datetime.now()
     session = current_session()
     waiting, session.reminder_waiting = session.reminder_waiting, None

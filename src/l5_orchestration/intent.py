@@ -980,11 +980,13 @@ def _guard_save_claim(text: str) -> str:
     fact had just been forgotten. The prompt rule forbidding the claim did not
     hold, so the sentence is replaced with the configured honest line.
     """
+    plain = text.replace("\u2019", "'")
     for patterns, message in (
+        ("watch_claim_patterns", "chat_no_watch_claim"),
         ("reminder_claim_patterns", "chat_no_reminder_claim"),
         ("save_claim_patterns", "chat_no_save_claim"),
     ):
-        if text and any(p.search(text) for p in _save_claim_patterns(patterns)):
+        if plain and any(p.search(plain) for p in _save_claim_patterns(patterns)):
             break
     else:
         return text
