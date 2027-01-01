@@ -17,7 +17,7 @@ import logging
 import sqlite3
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -97,6 +97,7 @@ class ChainEntry:
     api_key: str = ""
     api_base: str = ""
     timeout_s: float = _DEFAULT_TIMEOUT_S
+    chat_effort: str = ""  # reasoning_effort for spoken chat on this provider
 
     @property
     def ready(self) -> bool:
@@ -188,6 +189,7 @@ def chain_entries(
                 api_key=get_env(api_key_env, "") if api_key_env else "",
                 api_base=litellm_api_base,
                 timeout_s=timeout,
+                chat_effort=str(get_setting("llm", name, "chat_reasoning_effort", default="")),
             )
         )
 
@@ -195,13 +197,7 @@ def chain_entries(
         first = entries[0]
         prefix = head + "/"
         resolved = model if model.startswith(prefix) else prefix + model
-        entries[0] = ChainEntry(
-            provider=first.provider,
-            model=resolved,
-            api_key=first.api_key,
-            api_base=first.api_base,
-            timeout_s=first.timeout_s,
-        )
+        entries[0] = replace(first, model=resolved)
     return entries
 
 
@@ -525,8 +521,9 @@ class LLMGateway:
             kwargs["api_key"] = entry.api_key
         if entry.api_base:
             kwargs["api_base"] = entry.api_base
-        if self.reasoning_effort:
-            kwargs["reasoning_effort"] = self.reasoning_effort
+        effort = (self.role == "chat" and entry.chat_effort) or self.reasoning_effort
+        if effort:
+            kwargs["reasoning_effort"] = effort
         if tools:
             kwargs["tools"] = tools
         if stream:

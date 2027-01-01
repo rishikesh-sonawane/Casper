@@ -407,3 +407,16 @@ def test_a_provider_out_of_requests_is_not_tried_again(tmp_path: Path) -> None:
     gateway.complete(messages())
 
     assert [str(call["model"]).split("/")[0] for call in fake.calls] == ["groq", "gemini", "gemini"]
+
+
+def test_a_provider_can_think_less_for_chat(tmp_path: Path) -> None:
+    entries = [ChainEntry("gemini", "gemini/x", api_key="k", chat_effort="minimal")]
+    fake = FakeLLM([response("ok"), response("ok")])
+    gateway = make_gateway(tmp_path, fake, entries=entries)
+    gateway.reasoning_effort = "low"
+
+    gateway.complete(messages())
+    gateway.role = "research"
+    gateway.complete(messages())
+
+    assert [call["reasoning_effort"] for call in fake.calls] == ["minimal", "low"]
