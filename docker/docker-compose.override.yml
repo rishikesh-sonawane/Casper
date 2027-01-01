@@ -1,0 +1,10 @@
+# Local development overrides — hot-reload backend.
+
+services:
+  backend:
+    command: uvicorn src.l1_frontend.webui_server:create_app --host 0.0.0.0 --port 8000 --factory --reload
+    volumes:
+      - ../src:/app/src
+      - ../config:/app/config
+    ports:
+      - "127.0.0.1:8000:8000"

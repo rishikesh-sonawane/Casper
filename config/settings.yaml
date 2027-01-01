@@ -1,0 +1,870 @@
+# Casper hardware + latency settings (macOS M-series, 16GB RAM)
+
+hardware:
+  platform: macOS
+  chip: apple-silicon
+  ram_gb: 16
+  cpu_cores: 7
+
+# Device-health contract (last-plan.md §4). `make budget` enforces these.
+# Nothing here makes Casper faster — it is the ceiling that keeps the machine
+# usable while Casper researches, speaks and codes.
+budget:
+  baseline_file: data/state/resource_baseline.json
+  # Idle RSS may grow this much over the recorded baseline before it counts as
+  # a regression, but never past max_idle_rss_gb.
+  idle_headroom_pct: 15
+  max_idle_rss_gb: 3.0
+  max_task_rss_gb: 4.5
+  max_deep_research_rss_gb: 5.0
+  min_free_disk_gb: 100
+  # Growth of the runtime venv (installed deps) measured from the baseline.
+  runtime_venv: .venv-tts
+  runtime_venv_growth_mb: 600
+  max_playwright_cache_mb: 900
+  # Process-name fragments that must not be resident while idle: every heavy
+  # component is task-scoped and reaped after use.
+  max_heavy_processes: 0
+  heavy_processes:
+    - searxng
+    - whisper-cli
+    - whisper.cpp
+    - ms-playwright
+    - phoenix
+    - chroma
+
+# Single source of truth for latency budgets (reconciled HLD/LLD 2026-08-18).
+# "first_token" = wake word -> first STT token. "end_to_end" = voice-to-voice
+# for a typical task, including one LLM pass.
+latency_budgets_ms:
+  wake_word: 500
+  vad: 32
+  stt_first_byte: 500
+  router_prefilter: 50
+  tts_first_byte: 300
+  first_token_target: 500
+  end_to_end_target: 5000
+  # smoke's measured-baseline budget ( aspirational end_to_end_target is 5000 )
+  smoke_first_audio_budget: 15000
+
+ui:
+  # Startup greeting. `greetings` pools are used first; `greeting_template`
+  # is the fallback when no pools are configured. {name} is filled from the
+  # trusted vault profile when available; otherwise `fallback_name` is used.
+  greeting_template: "Hi {name}, how can I help you today?"
+  fallback_name: "there"
+  # How Casper addresses the user (Jarvis-style). This is a form of address,
+  # never the user's name — the trusted name fact in the vault stays authoritative.
+  address_style: "sir"
+  greetings:
+    # Local-hour buckets (24h, start inclusive / end exclusive). Lines from the
+    # matching bucket are combined with `default`, and the previous greeting is
+    # never repeated back-to-back. Edit these lists freely — no code changes.
+    buckets:
+      morning: [5, 12]
+      afternoon: [12, 18]
+      late_night: [22, 5]
+    default:
+      - "Casper here. What's the plan?"
+      - "At your service. Where do we start?"
+      - "Hello. What are we working on?"
+      - "Good to see you. Shall we get started?"
+      - "Hey, Casper here. What's going on?"
+      - "I'm here. What are you working on?"
+      - "Ready when you are."
+      - "Casper here. Try not to break anything before we start."
+      - "I'm up. What have you got for me?"
+      - "All quiet here. What do you need?"
+    morning:
+      - "Morning. You get the coffee, I'll get the rest. What's first?"
+    afternoon:
+      - "Afternoon. What's left on the list?"
+    late_night:
+      - "Still up? So am I. What do you need?"
+  datetime_template: "It's {date}, {time}."
+  # Clock answers for another city: the place must be in the map below, so a
+  # question about a city we do not know asks instead of giving local time.
+  datetime_city_template: "It's {date}, {time} in {city}."
+  timezone_cities:
+    tokyo: Asia/Tokyo
+    osaka: Asia/Tokyo
+    beijing: Asia/Shanghai
+    shanghai: Asia/Shanghai
+    hong kong: Asia/Hong_Kong
+    singapore: Asia/Singapore
+    seoul: Asia/Seoul
+    bangkok: Asia/Bangkok
+    jakarta: Asia/Jakarta
+    manila: Asia/Manila
+    kuala lumpur: Asia/Kuala_Lumpur
+    mumbai: Asia/Kolkata
+    delhi: Asia/Kolkata
+    "new delhi": Asia/Kolkata
+    bangalore: Asia/Kolkata
+    bengaluru: Asia/Kolkata
+    kolkata: Asia/Kolkata
+    dubai: Asia/Dubai
+    abu dhabi: Asia/Dubai
+    tehran: Asia/Tehran
+    jerusalem: Asia/Jerusalem
+    istanbul: Europe/Istanbul
+    moscow: Europe/Moscow
+    london: Europe/London
+    dublin: Europe/Dublin
+    lisbon: Europe/Lisbon
+    paris: Europe/Paris
+    berlin: Europe/Berlin
+    madrid: Europe/Madrid
+    rome: Europe/Rome
+    amsterdam: Europe/Amsterdam
+    brussels: Europe/Brussels
+    zurich: Europe/Zurich
+    stockholm: Europe/Stockholm
+    oslo: Europe/Oslo
+    copenhagen: Europe/Copenhagen
+    helsinki: Europe/Helsinki
+    warsaw: Europe/Warsaw
+    prague: Europe/Prague
+    vienna: Europe/Vienna
+    athens: Europe/Athens
+    kyiv: Europe/Kyiv
+    cairo: Africa/Cairo
+    lagos: Africa/Lagos
+    nairobi: Africa/Nairobi
+    johannesburg: Africa/Johannesburg
+    new york: America/New_York
+    boston: America/New_York
+    washington: America/New_York
+    washington dc: America/New_York
+    miami: America/New_York
+    toronto: America/Toronto
+    montreal: America/Toronto
+    chicago: America/Chicago
+    houston: America/Chicago
+    denver: America/Denver
+    los angeles: America/Los_Angeles
+    san francisco: America/Los_Angeles
+    seattle: America/Los_Angeles
+    vancouver: America/Vancouver
+    sao paulo: America/Sao_Paulo
+    "são paulo": America/Sao_Paulo
+    rio de janeiro: America/Sao_Paulo
+    buenos aires: America/Argentina/Buenos_Aires
+    mexico city: America/Mexico_City
+    sydney: Australia/Sydney
+    melbourne: Australia/Melbourne
+    perth: Australia/Perth
+    auckland: Pacific/Auckland
+    honolulu: Pacific/Honolulu
+  research_followup:
+    max_words: 8
+    greetings:
+      - hi
+      - hello
+      - hey
+      - thanks
+      - "thank you"
+      - "got it"
+      - "good morning"
+      - "good afternoon"
+      - "good evening"
+      - "good night"
+    requires_question: true
+    # Anaphoric follow-ups ("what about the downsides?") continue the thread
+    # just researched instead of being answered as a fresh question.
+    followup_starts:
+      - what about
+      - how about
+      - and what about
+      - and how about
+    non_refinement_starts:
+      - can you
+      - could you
+      - would you
+      - please
+      - write
+      - tell
+      - share
+      - what
+      - who
+      - how
+      - why
+      - where
+      - when
+      - call me
+      - my name
+      - give me
+      - show me
+
+context_windows:
+  supervisor_tokens: 16384
+  coder_tokens: 32768
+  chat_compression_threshold_tokens: 4000
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  sample_width_bytes: 2
+  pcm_buffer_ms: 2000
+  # TTS backend: kokoro (default) | qwen3. Switch to qwen3 only after an A/B
+  # listening test; the fallback is used when the selected backend can't load.
+  tts_provider: kokoro
+  tts_fallback_provider: kokoro
+  tts_sample_rate: 24000
+  # MLX keeps freed buffers for reuse. Left alone it held 8 GB after a few
+  # sentences (13 s stalls once the Mac swapped); 256 MB synthesizes as fast.
+  mlx_cache_mb: 256
+  # Kokoro returns a sentence only when all of it is done, so a reply's first
+  # sentence is spoken from its first clause on. Characters before the cut may
+  # happen; 0 turns it off.
+  first_clause_min_chars: 15
+  # Max PCM bytes per agent_audio frame (1 s at 24 kHz mono s16). A single
+  # long sentence otherwise exceeds the client's 1 MiB message limit.
+  pcm_chunk_bytes: 48000
+  tts_voice: bm_lewis          # Kokoro voice; ignored by qwen3
+  # Spoken filler when the first reply sentence takes longer than delay_s
+  # (a research pass, or the client waiting out a provider 429). One per
+  # turn; it is never part of the reply text or the stored conversation.
+  reply_filler:
+    enabled: true
+    delay_s: 4.0
+    text: "One moment."
+  # Qwen3-TTS 0.6B CustomVoice (mlx-audio). Needs `mlx-audio` + the model.
+  qwen3:
+    model: mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-6bit
+    voice: Ryan
+    language: English
+    streaming_interval: 0.32
+    # Optional style instruction for CustomVoice (tone, pace, pitch, accent).
+    # Empty = the speaker's default delivery. Kokoro ignores this.
+    instruct: ""
+  # B4: curated voice shortlists per provider for the settings picker; /voices
+  # returns these when they exist in the loaded model, otherwise all voices.
+  voice_shortlist:
+    kokoro: [af_sky, af_heart, af_bella, am_michael, bf_emma, bm_lewis]
+    qwen3: [ryan, aiden, vivian, serena]
+  audio_queue_maxsize: 100
+  # Emotion -> speaking-rate multiplier (kokoro speed). The LLM prefixes its
+  # reply with a [tag] and the tag is stripped before synthesis.
+  emotion_speed:
+    joy: 1.08
+    excited: 1.1
+    calm: 0.92
+    sympathy: 0.9
+    neutral: 1.0
+  emotion_jitter: 0.03
+
+vad:
+  threshold: 0.5
+  # D4 endpointing: 5 frames (160ms) of speech before silence counts,
+  # 30 frames (960ms) of silence ends the turn. Tune for snappy, not jumpy.
+  min_speech_frames: 5
+  silence_frames_end: 30
+  # Very short transcripts ("hey", "hey casper") get a longer silence window
+  # so a mid-sentence pause doesn't cut the user off. 60 frames = 1.92s.
+  short_utterance_words: 3
+  short_utterance_silence_frames: 60
+
+wake_word:
+  threshold: 0.5
+  # B1 placeholder: openWakeWord built-ins (e.g. "alexa", "hey_jarvis").
+  # E4: set model_path to a trained "hey casper" model to change the phrase
+  # without code changes. The fallback and feature models are fetched once
+  # with `scripts/fetch_wake_models.py` (ONNX inference only).
+  model_path: ""
+  fallback_model_path: "models/openwakeword/hey_jarvis_v0.1.onnx"
+  feature_models_dir: "models/openwakeword"
+  inference_framework: "onnx"
+
+# Apple Notes (JXA bridge). Writes are opt-in; delete is not implemented.
+notes:
+  enabled: true
+  default_account: "iCloud"
+  default_folder: "Notes"
+  allow_write: true        # G2 approved: create/append
+  allow_delete: false
+  search_body: false
+  search_snippets: true   # include a short body snippet in search results
+  tts_read_mode: "summary" # summarize read notes for spoken replies
+  max_results: 10
+  max_scan: 200
+  max_body_chars: 4000
+  title_max_chars: 200
+  timeout_s: 10
+
+llm:
+  # Provider for the supervisor / conversational brain:
+  #   ollama  -> local model from config/models.yaml (offline, private)
+  #   groq    -> free OpenAI-compatible cloud API (fast; needs GROQ_API_KEY)
+  #   openai  -> OpenAI API (needs OPENAI_API_KEY)
+  # Any OpenAI-compatible endpoint works: add a block under `llm` with
+  # base_url + model + api_key_env.
+  provider: groq
+  # Every cloud call walks one chain: the provider above first, then these
+  # fallbacks, each attempt with its own deadline. `gateway: legacy` restores
+  # the single-provider client from before P3.
+  gateway: litellm
+  fallback_chain: [groq, gemini, ollama]
+  gateway_timeout_s: 45
+  # Per-1M-token USD overrides, only where litellm's own price table is wrong
+  # or missing. Unpriced calls are recorded as unpriced, never as free.
+  pricing: {}
+  think: false   # qwen3 chain-of-thought; disabled so voice replies are snappy
+  temperature: 0.55
+  max_tokens: 800
+  # gpt-oss supports low/medium/high. `low` keeps time-to-first-sentence fast.
+  reasoning_effort: low
+  timeout_s: 60
+  # A rate limit (HTTP 429) is retried: free tiers report tokens-per-minute,
+  # so a short wait usually clears it. Other errors are never retried.
+  retry:
+    max_attempts: 2
+    backoff_s: 2.0
+    # A 429 states how long its window needs. Retrying sooner fails again, so
+    # wait the hint when it fits under this ceiling and fail fast when it does
+    # not — a voice turn must not stall for a minute.
+    max_wait_s: 20.0
+    # Waiting exactly the stated hint retried into another 429; this margin
+    # clears the rolling window.
+    hint_buffer_s: 2.0
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-120b
+    api_key_env: GROQ_API_KEY
+  openai:
+    base_url: https://api.openai.com/v1
+    model: gpt-5.4-mini
+    api_key_env: OPENAI_API_KEY
+  # Second provider in the fallback chain: keyed separately from Groq, so a
+  # quota wall on one does not end the turn. litellm knows its endpoint.
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: gemini-3.1-flash-lite
+    api_key_env: GEMINI_API_KEY
+  # Specialist agents default to the cloud provider so coding/research are
+  # not bottlenecked by local model swaps. Set provider: ollama to keep
+  # either agent offline (uses the names in config/models.yaml).
+  agents:
+    coding:
+      provider: groq
+      model: openai/gpt-oss-120b
+      temperature: 0.2
+      max_tokens: 1800
+      reasoning_effort: low
+      timeout_s: 120
+    research:
+      provider: groq
+      model: openai/gpt-oss-120b
+      temperature: 0.3
+      max_tokens: 1000
+      reasoning_effort: low
+      timeout_s: 90
+
+sandbox:
+  execution_root: sandbox/execution_space
+  temp_scripts_root: sandbox/execution_space/temp_scripts
+  logs_root: sandbox/logs
+  max_subprocess_timeout_s: 120
+  allowed_imports:
+    - stdlib
+
+storage:
+  chroma_persist_dir: data/chroma_db
+  sqlite_db_path: data/sqlite/casper.db
+  obsidian_vault_path: data/obsidian_vault
+  research_threads_note: Research Threads.md
+  conversation_logs_dir: data/conversation_logs
+  artifacts_dir: data/artifacts
+  coding_artifacts_dir: data/artifacts/scripts
+  coding_history_file: data/artifacts/coding_history.json
+  # Last note Casper wrote to, so "add milk to it" still resolves after a
+  # restart. Per-connection state lives in memory (src/l5_orchestration/session.py).
+  notes_state_file: data/state/notes.json
+  daily_log_dir: ""
+  timeline_canvas: Timeline.canvas
+  knowledge_map_canvas: Knowledge Map.canvas
+  knowledge_map_hub: Casper Memory
+
+coding:
+  artifacts:
+    max_history: 20
+    filename_max_words: 6
+
+memory:
+  # Verbatim turns carried into each prompt. 8 was too short for a normal
+  # conversation ("what was the first thing I asked?" had nothing to read).
+  conversation:
+    max_turns: 24
+    # Longest message taken back from a saved chat the user reopens.
+    resume_max_chars: 4000
+  retrieval:
+    max_distance: 1.3
+    strong_distance: 1.05
+    min_overlap_tokens: 1
+    max_chars: 600
+    max_explicit_chars: 2000
+    chat_top_k: 3
+    vault_top_k: 2
+    exclude_notes:
+      - "Research Threads.md"
+    exclude_note_patterns:
+      - '^\d{4}-\d{2}-\d{2}\.md$'
+      - '^Memory - '
+  long_term:
+    enabled: true
+    weekly_note_prefix: "Memory - Week"
+    monthly_note_prefix: "Memory - Month"
+    recency_half_life_days: 30
+    importance_boost: 0.35
+    top_k: 3
+    max_bullets: 8
+    importance_markers:
+      - decision
+      - decided
+      - fact
+      - remember
+      - prefer
+      - important
+      - goal
+      - project
+  research_threads:
+    max_threads: 6
+    ttl_days: 30
+    match_threshold: 0.5
+    ignored_tokens:
+      - yeah
+      - "yes"
+      - yep
+      - sure
+      - ok
+      - okay
+      - uh
+      - um
+      - hmm
+      - really
+      - just
+      - actually
+      - maybe
+      - well
+      - again
+      - thing
+      - something
+    explicit_cues:
+      - back to
+      - about the
+      - regarding
+      - return to
+      - continue
+      - earlier
+  # Explicit asks to remember something, as opposed to a broad first-person
+  # marker ("i like") that can also appear in a question ("what tea do i like?").
+  explicit_store_markers:
+    - remember
+    - don't forget
+    - never forget
+    - note that
+    - save that
+    - save this
+    - store that
+  store_markers:
+    - remember
+    - don't forget
+    - never forget
+    - note that
+    - save
+    - store
+    - my favorite
+    - i like
+    - i love
+    - i prefer
+    - my name is
+    - name is
+    - call me
+    - called
+    - fit that in
+  # "I am ..." states a fact only where a clause begins: "email my boss that
+  # I am sick" and "explain it like I'm five" are not about memory.
+  store_patterns:
+    - '(?:^|[.,!?;:]\s*|\b(?:and|but|so|also|actually|well|by the way|casper|hi|hey|hello)\s+)i(?:''m| am)\b'
+  recall_markers:
+    - do you know
+    - what is my
+    - what's my
+    - what are my
+    - what was my
+    - what were my
+    - what do you
+    - recall
+    - remind me to
+    - tell me my
+    - do you remember
+    - what do i
+    - who is my
+    - when is my
+    - when was my
+    - when does my
+    - when did i
+    - where is my
+    - where did i
+    - how old am i
+    - which note
+    - which of my
+  # Regexes for recall questions a fixed phrase cannot cover, e.g.
+  # "which airline did I say I was flying?".
+  recall_patterns:
+    - '\bwhich\b[^.?!]*\bmy\b'
+    - '\bwhich\b[^.?!]*\b(did|do|have) i\b'
+    # "Remind me, which city did we settle on?" is about this conversation.
+    - '\bremind me\b[^.?!]*\b(my|i)\b'
+  # Questions about what is in memory need the stored facts themselves: the
+  # question shares no words with them, so the evidence gate finds nothing.
+  recent_facts_markers:
+    - what did i ask you to remember
+    - what have i asked you to remember
+    - what did i ask you to save
+    - what have you saved
+    - what have you remembered
+    - what do you remember about me
+    - what do you know about me
+    - things i asked you to remember
+    - things i told you to remember
+  recent_facts_limit: 10
+  # "Forget my passport expiry." Deleting a stored fact is destructive, so it
+  # needs an explicit cue: a bare "forget it" or "delete that file" must never
+  # edit the vault.
+  forget_starts:
+    - forget
+    - stop remembering
+  forget_verbs:
+    - delete
+    - remove
+    - erase
+    - wipe
+  forget_nouns:
+    - memory
+    - memories
+    - remember
+    - remembered
+    - remembering
+  forget_all_cues:
+    - everything
+    - all of it
+    - all my memories
+    - everything you know
+  # "What's in my travel note?" names an Obsidian note; when the title exists
+  # in the vault, the vault answers instead of the Apple Notes agent.
+  vault_note_read_cues:
+    - what's in
+    - what is in
+    - what does
+    - read
+    - show
+    - open
+    - display
+    - content of
+    - contents of
+    - tell me about
+  # A fact goes to the default note unless the user names a note, or actually
+  # asks for a new one. The extraction model may propose NEW, but only these
+  # cues let that proposal through (it used to create stray dated notes for a
+  # plain "remember ...").
+  new_note_cues:
+    - new note
+    - another note
+    - separate note
+    - different note
+    - new file
+  # Corrections change a stored fact instead of appending a contradictory one.
+  # An explicit marker always counts; otherwise "... is X, not Y" only counts
+  # when it is about a fact that is really stored (see `_is_correction_request`).
+  correction_markers:
+    - correct that
+    - correct the
+    - correction
+    - change that
+    - change it to
+    - update that
+    - update my memory
+    - update the note
+    - fix that
+    - that's wrong
+    - that is wrong
+    - that isn't right
+    - i meant
+    - what i meant
+    - not what i said
+  # Remarks about what Casper did or should have done are not facts, even
+  # though they carry a store marker: "you were supposed to save that" once
+  # stored the complaint itself in the vault.
+  complaint_markers:
+    - supposed to save
+    - supposed to remember
+    - supposed to store
+    - not supposed to
+    - why did you save
+    - why did you remember
+    - why did you store
+  # How many stored facts the reconciliation step is shown when deciding
+  # whether a new fact updates one of them.
+  correction_candidates: 15
+  # First-person small talk is not a fact to store, even though it contains a
+  # broad store marker such as "i'm" or "i am".
+  small_talk_starts:
+    - "i'm back"
+    - "i'm home"
+    - "i'm here"
+    - "i'm fine"
+    - "i'm good"
+    - "i'm okay"
+    - "i'm ok"
+    - "i'm tired"
+    - "i'm done"
+    - "i'm off"
+    - "i'm sorry"
+    - "i'm just"
+    - "i'm going to bed"
+  poll_interval_s: 5
+  swap_warning_mb: 1024
+  warning_threshold_percent: 85
+  critical_threshold_percent: 95
+
+session_logger:
+  idle_seconds: 300
+  max_turns_before_flush: 50
+
+ports:
+  backend: 8000
+  ollama: 11434
+  livekit: 7880
+
+# LiveKit SFU (self-hosted, Apache-2.0). Run `livekit-server` on the host
+# (macOS: brew install livekit) with the same keys below. For local-only
+# traffic bind to 127.0.0.1.
+livekit:
+  host: 127.0.0.1
+  port: 7880
+  url: ws://127.0.0.1:7880
+  api_key: devkey
+  api_secret: devsecret
+# E9: optional curated site-packages directory for generated code (still isolated).
+sandbox:
+  extra_site_packages: ""
+
+# E5: end-of-turn detection. `smart_turn` scores the last 8s of the turn with
+# the local Smart Turn v3.2 ONNX model (fetch it with
+# `scripts/fetch_smart_turn_model.py`); `heuristic` is the VAD-silence rule
+# kept as the instant rollback. A missing/broken model falls back automatically.
+turn_detector:
+  provider: "smart_turn"       # smart_turn | heuristic
+  model_path: "models/smart_turn_v3.2_cpu.onnx"
+  # Calibrated 2026-12-11 on 41 recorded turns + 243 internal-pause clips:
+  # 0.5 cut 13/243 pauses off; 0.7 cuts 5/243 while 37/41 turns still finalize
+  # on the first pause (the rest wait out max_wait_ms). Lower it if replies
+  # feel slow, raise it if the assistant jumps in mid-sentence.
+  threshold: 0.7
+  max_audio_s: 8
+  vad_stop_ms: 250             # pause length before the model is asked
+  max_wait_ms: 3000            # finalize even if the model says incomplete
+  short_utterance_max_wait_ms: 4000
+  silence_ms: 800              # heuristic fallback only
+  # A pause can still split a question. Speech that resumes this soon after the
+  # first half, before any reply is heard, drops that reply and both halves are
+  # answered as one. 0 turns it off. Only routes whose half-finished work
+  # leaves nothing behind: a dropped "remember ..." may already be stored.
+  rejoin_within_ms: 2000
+  rejoin_routes: [chat, research, coding]
+  # Said over Casper, these (or only these) do not stop it. Anything else does.
+  backchannels: ["mm", "mmm", "hmm", "mm hmm", "mhm", "uh huh", "huh", "uh", "um", "ah", "oh",
+                 "yeah", "yep", "yes", "okay", "ok", "right", "sure", "cool", "nice", "wow",
+                 "i see", "got it",
+                 "aha", "hum", "mhn", "m m h m"]   # how the transcriber writes "mm-hmm"
+
+# Per-route deadlines (last-plan.md P1). A turn that passes its deadline stops
+# and answers with `degraded_answer` instead of leaving the user in silence.
+turn_budget:
+  default_s: 30
+  routes:
+    chat: 30
+    direct: 5
+    memory_access: 20
+    notes: 20
+    tools: 90
+    research: 120
+    deep_research: 240
+    coding: 90
+    browser: 60
+  degraded_answer: "I couldn't finish that in time, so I'm stopping here rather than leaving you waiting. Ask again and I'll take another run at it."
+
+# One request with two jobs ("look it up and note it"): the model picks tools, and
+# anything that changes something waits for a yes. `false` switches it off.
+tools_in_chat:
+  enabled: true
+  max_steps: 5
+
+# Local tracing: OTel spans in-process, one JSONL line per turn on disk.
+# No collector and no network exporter are configured.
+observability:
+  trace: true
+  dir: data/traces
+
+# Routing: keyword-first (fast) by default; set true to add an LLM
+# tool-call dispatch step before every reply (slower, more nuanced).
+routing:
+  # The model only routes when the fast-path table has no deterministic
+  # answer AND this is true; otherwise the keyword map below decides.
+  llm_dispatch: false
+  model_instructions: >-
+    Route the user's request to exactly one specialist. Answer chat unless the
+    request clearly needs research, coding, the browser, macOS control, Apple
+    Notes, or memory.
+  # Matched as whole words (plus -s / -ing), in order; first match wins.
+  keyword_map:
+    research: research
+    reseach: research
+    compare: research
+    comparison: research
+    versus: research
+    vs: research
+    reserch: research
+    search: research
+    look up: research
+    find out: research
+    coding: coding
+    code: coding
+    script: coding
+    python program: coding
+    python function: coding
+    in python: coding
+    using python: coding
+    write a program: coding
+    write a function: coding
+    browser: browser
+    mac_control: mac_control
+    notes: notes
+    note: notes
+    notebook: notes
+    apple notes: notes
+    memory: memory_access
+    remember: memory_access
+
+# Research answers are written for the ear and run 700-950 characters, about
+# 50 s of speech. What is spoken is capped at `max_spoken_chars` and, when a
+# sentence boundary falls within the cap, ends there instead of mid-sentence;
+# the full answer stays in the research thread, so asking for more speaks the
+# remainder instead of searching again. A typed turn (`speak: false`) has no
+# listening budget and shows and stores the whole answer.
+research:
+  max_spoken_chars: 320
+  # Search → fetch → extract → rerank → cite (last-plan.md P4). `pipeline: false`
+  # is the rollback: research then answers from search snippets alone, exactly
+  # as it did before this phase.
+  pipeline: true
+  # `quick` answers in one pass; `deep` plans up to four sub-questions, cites each
+  # section and writes a report (research/plan.py). The 10-question acceptance
+  # set passed (2026-12-09), so `deep` is the default; rollback `quick`.
+  depth: deep
+  deep:
+    max_questions: 4
+    # Two sub-questions research at once; the fetch stage still holds its single
+    # browser slot, so this bounds waiting, not browsers.
+    concurrency: 2
+    max_pages_per_question: 3
+    # The route deadline is 240 s; stop planning new sections before it lands.
+    budget_s: 240
+  search:
+    # Ordered providers. A provider that is unconfigured, unreachable or empty
+    # hands over to the next one, so research never depends on one backend.
+    providers:
+      - searxng
+      - ddgs
+    max_results: 8
+    timeout_s: 8
+    language: en
+    searxng:
+      # Local container from docker/searxng; scripts/searxng.sh starts it.
+      base_url: http://127.0.0.1:8081
+    # Keyed vendor adapter: filled in only when a key exists. `endpoint` is
+    # called with ?q=<query>&count=<n>, and the key is sent as X-API-KEY; the
+    # response JSON is read through `results_path` / `title` / `url` / `snippet`.
+    vendor:
+      enabled: false
+      name: ""
+      endpoint: ""
+      api_key_env: ""
+      results_path: results
+  fetch:
+    # `fetch: false` is the rollback: the pipeline then reranks search snippets.
+    enabled: true
+    max_pages: 5
+    timeout_s: 20
+    # One page at a time: a browser slot is the device's scarcest resource and
+    # several parallel fetches is how a research turn turns into a fan heater.
+    concurrency: 1
+    max_bytes: 3000000
+    user_agent: "Casper/0.1 (local personal assistant)"
+    # Below this much readable text a static fetch is treated as an empty JS
+    # shell and the one browser slot is used instead.
+    min_static_chars: 400
+    browser: true
+  extract:
+    min_passage_chars: 120
+    max_passage_chars: 1200
+    max_passages_per_page: 12
+  rerank:
+    enabled: true
+    model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    top_k: 6
+    idle_unload_s: 300
+  cite:
+    # Answers must carry [n] markers; a sentence without a resolvable marker is
+    # dropped by the post-check rather than spoken as an uncited claim.
+    required: true
+    min_support: 0.8
+  more_detail_starts:
+    - tell me more
+    - more detail
+    - tell me the rest
+    - what else
+    - keep going
+    - go on
+    - continue
+    - and the rest
+
+# The chat persona never writes to memory — `memory_access` does, and says so
+# itself — but it sometimes claimed a write anyway (live: "I've saved your
+# favorite tea as oolong again" right after the fact had been forgotten, and
+# the prompt rule that forbids it did not hold). A chat sentence matching one
+# of these is replaced by `system_messages.chat_no_save_claim`.
+chat:
+  reminder_claim_patterns:
+    - '\b(?:i''ll|i will)\s+(?:remind|wake)\s+you\b'
+    - '\b(?:i|i''ve|i have|i''ll|i will)\s+(?:just\s+)?(?:set|created|scheduled|started|added|set up)\s+(?:a|an|your|the|that)\s+(?:[\w-]+\s+){0,2}(?:timer|alarm|reminder)\b'
+    - '\b(?:timer|alarm|reminder)\s+(?:is|has been)\s+(?:now\s+)?set\b'
+  save_claim_patterns:
+    - '\b(?:i|i''ve|i have)\s+(?:just\s+)?(?:saved|stored|noted|recorded|written down)\b'
+    - '\b(?:i|i''ve|i have)\s+(?:just\s+)?(?:updated|corrected|amended|removed|forgotten)\s+(?:that|it|this|your)\b'
+    - '\bi''ll\s+(?:remember|save|note|store|record|write)\s+(?:that|it|this|your)\b'
+    - '\blet me\s+(?:save|note|store|record)\s+that\b'
+    - '\b(?:that''s|it''s|it is)\s+(?:now\s+)?(?:saved|stored|noted|recorded)\b'
+    - '\b(?:saved|stored)\s+(?:that|it|this)\s+(?:to|in|into)\b'
+
+# Timers, alarms and reminders, parsed by fixed rules (src/l5_orchestration/reminders.py).
+reminders:
+  notify: true  # also a Mac notification when one goes off
+  poll_seconds: 1
+  max_days: 366
+  max_label_chars: 120
+  default_hours: {morning: 9, afternoon: 15, evening: 18, night: 21}
+
+# Files attached to a conversation (src/l5_orchestration/documents.py).
+documents:
+  max_bytes: 8000000
+  max_pages: 200
+  context_chars: 12000
+
+# Opening screen: today's weather (Open-Meteo, coordinates only) and calendar.
+briefing:
+  enabled: true
+  city: Silvassa
+  latitude: 20.27
+  longitude: 73.01

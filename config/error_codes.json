@@ -1,0 +1,77 @@
+{
+  "format": "LAYER_COMPONENT_CODE",
+  "layers": {
+    "L1_FRONTEND": {
+      "prefix": "FRONTEND",
+      "codes": {
+        "FRONTEND_WEBRTC_001": { "message": "WebRTC connection failed", "severity": "ERROR" },
+        "FRONTEND_WEBSOCKET_002": { "message": "WebSocket connection lost", "severity": "ERROR" },
+        "FRONTEND_BAD_FRAME_003": { "message": "Malformed or unknown WebSocket frame", "severity": "ERROR" },
+        "FRONTEND_FRAME_FAILED_004": { "message": "Server failed to process WebSocket frame", "severity": "ERROR" }
+      }
+    },
+    "L2_SPEECH": {
+      "prefix": "STT",
+      "codes": {
+        "STT_CONFIDENCE_LOW_001": { "message": "STT confidence below threshold", "severity": "WARNING" },
+        "STT_TIMEOUT_002": { "message": "STT inference timeout", "severity": "ERROR" },
+        "STT_NO_SPEECH_003": { "message": "No speech detected", "severity": "WARNING" },
+        "VAD_PROCESSING_004": { "message": "VAD processing error", "severity": "ERROR" },
+        "WAKE_MODEL_MISSING_005": { "message": "No wake-word model could be loaded", "severity": "ERROR" }
+      }
+    },
+    "L3_NLU": {
+      "prefix": "INTENT",
+      "codes": {
+        "INTENT_AMBIGUOUS_001": { "message": "Ambiguous intent (confidence < 0.7)", "severity": "WARNING" },
+        "ENTITY_EXTRACTION_002": { "message": "Entity extraction failed", "severity": "ERROR" }
+      }
+    },
+    "L4_ROUTER": {
+      "prefix": "ROUTER",
+      "codes": {
+        "ROUTER_PATTERN_MATCH_001": { "message": "Pattern match failed", "severity": "WARNING" },
+        "ROUTER_EXECUTION_002": { "message": "Direct execution failed", "severity": "ERROR" }
+      }
+    },
+    "L5_ORCHESTRATION": {
+      "prefix": "ORCH",
+      "codes": {
+        "ORCH_STATE_INVALID_001": { "message": "Invalid state transition", "severity": "ERROR" },
+        "ORCH_TIMEOUT_002": { "message": "Orchestration timeout", "severity": "ERROR" },
+        "ORCH_MODEL_LOAD_003": { "message": "Failed to load LLM model", "severity": "ERROR" }
+      }
+    },
+    "L6_AGENTS": {
+      "prefix": "AGENT",
+      "codes": {
+        "AGENT_CODE_001": { "message": "Code generation failed", "severity": "ERROR" },
+        "AGENT_CODE_002": { "message": "Execution timeout", "severity": "ERROR" },
+        "AGENT_RESEARCH_003": { "message": "Web search failed", "severity": "ERROR" },
+        "AGENT_BROWSER_004": { "message": "Browser automation failed", "severity": "ERROR" }
+      }
+    },
+    "L7_MEMORY": {
+      "prefix": "MEMORY",
+      "codes": {
+        "MEMORY_CHROMA_001": { "message": "ChromaDB connection error", "severity": "ERROR" },
+        "MEMORY_SQLITE_002": { "message": "Database query failed", "severity": "ERROR" }
+      }
+    },
+    "L8_OUTPUT": {
+      "prefix": "TTS",
+      "codes": {
+        "TTS_GENERATION_001": { "message": "TTS synthesis failed", "severity": "ERROR" },
+        "TTS_PLAYBACK_002": { "message": "Audio playback failed", "severity": "ERROR" }
+      }
+    },
+    "L9_INFRASTRUCTURE": {
+      "prefix": "INFRA",
+      "codes": {
+        "INFRA_OLLAMA_001": { "message": "Ollama server offline", "severity": "ERROR" },
+        "INFRA_DISK_002": { "message": "Disk space insufficient", "severity": "ERROR" },
+        "INFRA_MEMORY_003": { "message": "Insufficient RAM", "severity": "CRITICAL" }
+      }
+    }
+  }
+}

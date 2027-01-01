@@ -1,0 +1,216 @@
+{
+  "aliases": [
+    {
+      "any": [
+        "windows",
+        "mac",
+        "macos",
+        "os x",
+        "boot camp",
+        "parallels",
+        "crossover"
+      ],
+      "titles": [
+        "Boot Camp (software)",
+        "CrossOver (software)",
+        "Parallels Desktop for Mac",
+        "Wine (software)"
+      ]
+    },
+    {
+      "any": [
+        "clove",
+        "cloves",
+        "syzygium aromaticum"
+      ],
+      "titles": [
+        "Clove"
+      ]
+    },
+    {
+      "any": [
+        "python",
+        "programming",
+        "script",
+        "code"
+      ],
+      "titles": [
+        "Python (programming language)"
+      ]
+    },
+    {
+      "any": [
+        "essential oil",
+        "essential oils",
+        "aromatherapy"
+      ],
+      "titles": [
+        "Essential oil",
+        "Aromatherapy"
+      ]
+    },
+    {
+      "any": [
+        "steps a day",
+        "steps per day",
+        "daily steps",
+        "step count",
+        "step goal",
+        "10000 steps",
+        "10,000 steps",
+        "10k steps"
+      ],
+      "titles": [
+        "Pedometer",
+        "Walking"
+      ]
+    },
+    {
+      "any": [
+        "brushing",
+        "tooth",
+        "teeth",
+        "dental",
+        "oral hygiene"
+      ],
+      "titles": [
+        "Tooth brushing",
+        "Oral hygiene"
+      ]
+    },
+    {
+      "any": [
+        "ai code",
+        "ai coding",
+        "code development",
+        "ai-assisted",
+        "copilot"
+      ],
+      "titles": [
+        "AI-assisted software development",
+        "Vibe coding",
+        "GitHub Copilot"
+      ]
+    },
+    {
+      "any": [
+        "prime video",
+        "amazon prime video"
+      ],
+      "titles": [
+        "Amazon Prime Video",
+        "Prime Video"
+      ]
+    }
+  ],
+  "typos": {
+    "reseach": "research",
+    "reserch": "research",
+    "developement": "development",
+    "developpement": "development",
+    "benifits": "benefits",
+    "langauge": "language",
+    "enviroment": "environment",
+    "recieve": "receive",
+    "seperate": "separate"
+  },
+  "stopwords": [
+    "a",
+    "about",
+    "an",
+    "and",
+    "are",
+    "benefit",
+    "benefits",
+    "can",
+    "daily",
+    "do",
+    "eating",
+    "for",
+    "how",
+    "in",
+    "is",
+    "me",
+    "of",
+    "on",
+    "or",
+    "regular",
+    "regularly",
+    "research",
+    "reseach",
+    "reserch",
+    "running",
+    "some",
+    "tell",
+    "the",
+    "to",
+    "using",
+    "what",
+    "whether",
+    "why",
+    "with",
+    "you"
+  ],
+  "relevance_bonus": [
+    "benefit",
+    "benefits",
+    "health",
+    "medicinal",
+    "evidence",
+    "effective",
+    "used",
+    "uses",
+    "pain",
+    "oil",
+    "antimicrobial",
+    "digestive",
+    "run",
+    "running",
+    "macos",
+    "windows",
+    "applications",
+    "software",
+    "virtual",
+    "virtualization",
+    "emulation",
+    "install",
+    "installing"
+  ],
+  "comparison_connectors": [
+    "vs",
+    "versus",
+    "compare",
+    "compared to",
+    "comparison",
+    "difference between",
+    "differences between"
+  ],
+  "comparison_joiners": [
+    "and",
+    "with",
+    "to"
+  ],
+  "context_aliases": [
+    {
+      "requires_any": [
+        "netflix",
+        "hulu",
+        "disney",
+        "streaming",
+        "video",
+        "prime video"
+      ],
+      "term": "prime",
+      "expansion": "Amazon Prime Video"
+    }
+  ],
+  "disambiguation_phrases": [
+    "may refer to",
+    "most often refers to",
+    "can refer to"
+  ],
+  "min_source_confidence": 0.4,
+  "min_query_term_coverage": 0.5,
+  "broad_query_max_terms": 3,
+  "final_retry_rounds": 1
+}

@@ -1,0 +1,64 @@
+# Casper production dependencies (macOS M-series, Python 3.11+)
+
+# Core application
+fastapi>=0.115
+uvicorn[standard]>=0.30
+websockets>=12.0  # uvicorn WS backend ("ws=websockets" in webui_server.py)
+
+# Orchestration: one dispatcher + typed tool registry (run through the
+# pydantic-ai agent). 1.x is the line that works with openai 2.x, which
+# browser-use / livekit / llama-index still require.
+pydantic-ai-slim[openai,mcp,evals]>=1.107,<2
+openai>=2.7.2,<3
+
+# Model gateway: one fallback chain, per-call timeouts and a cost ledger for
+# every provider (chat, research, coding).
+litellm>=1.60,<2
+
+# Observability: one span tree per turn, no network exporter
+opentelemetry-sdk>=1.25
+
+# Memory & knowledge
+chromadb>=0.5
+llama-index>=0.11
+sentence-transformers>=3.0
+ddgs>=9.0
+watchdog>=5.0  # Obsidian vault watcher (src/l7_memory/obsidian_watcher.py)
+
+# Speech: wake word, VAD, STT
+openwakeword>=0.4
+silero-vad>=5.1
+sounddevice>=0.4
+livekit-agents>=0.8
+# Prebuilt wheel ships the C++/MLX core (no build). Git source would need a
+# full C++ core build — avoid it.
+moonshine-voice==0.1.3
+
+# Text-to-speech
+# kokoro-mlx requires Python <3.13 and is pinned in requirements-tts.txt for a
+# separate Python 3.12 venv — see docs/SETUP.md step 3.
+numpy>=1.26
+
+# Agents
+browser-use>=0.2
+# 1.65 matches the browser builds in the Playwright cache; a different minor
+# version looks for a build that is not there and fails at launch.
+playwright>=1.65,<2
+requests>=2.32
+
+# Research pipeline (src/l6_agents/research/): static page fetch and
+# main-content extraction. Scrapling is deliberately not used — see plan §13.
+curl_cffi>=0.7
+trafilatura>=1.12
+
+# NLP / NLU
+transformers>=4.44
+spacy>=3.7
+# English model: python -m spacy download en_core_web_sm
+torch>=2.3
+
+# System / observability
+psutil>=6.0
+PyYAML>=6.0
+python-dotenv>=1.0
+python-json-logger>=3.0

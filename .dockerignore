@@ -1,0 +1,33 @@
+# Build context is the repo root (compose: context "..", CI: context ".").
+.git/
+.github/
+.freebuff/
+.ai-memory/
+
+# Python envs & caches
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Data, sandbox, models (large, host-owned)
+data/
+sandbox/
+models/
+
+# Secrets & OS
+.env
+.DS_Store

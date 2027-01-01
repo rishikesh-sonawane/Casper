@@ -1,0 +1,294 @@
+{
+ "model": "groq/openai/gpt-oss-20b",
+ "requests": 32,
+ "results": [
+  {
+   "id": "facts/capital",
+   "status": "pass",
+   "why": [],
+   "reply": "The capital of Australia is Canberra. Is there something specific about Canberra you’d like to explore?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/multiply",
+   "status": "pass",
+   "why": [],
+   "reply": "The product of seventeen and twenty‑three is three‑nine‑one.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/bat_and_ball",
+   "status": "pass",
+   "why": [],
+   "reply": "The ball costs five cents.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/same_weight",
+   "status": "pass",
+   "why": [],
+   "reply": "A kilogram of feathers and a kilogram of steel weigh the same. They both have a mass of one kilogram. Which material would you like to compare next?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/speed",
+   "status": "pass",
+   "why": [],
+   "reply": "The train travels at eighty kilometres per hour.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/sequence",
+   "status": "pass",
+   "why": [],
+   "reply": "The next number is forty‑two.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/letters",
+   "status": "pass",
+   "why": [],
+   "reply": "The letter r shows up three times in strawberry. Is there anything else you’d like to explore?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/false_premise",
+   "status": "pass",
+   "why": [],
+   "reply": "Sir, the Nobel Prize was actually awarded to Einstein for his explanation of the photoelectric effect, not for relativity. Would you like to hear more about that discovery?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/greeting",
+   "status": "pass",
+   "why": [],
+   "reply": "I'm doing well, thank you! How can I assist you today?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/yes_or_no",
+   "status": "pass",
+   "why": [],
+   "reply": "Yes.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/one_sentence",
+   "status": "pass",
+   "why": [],
+   "reply": "Inflation is the general rise in prices over time, reducing the purchasing power of money.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_list",
+   "status": "pass",
+   "why": [],
+   "reply": "The planets from the Sun outward are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Would you like to hear more about any particular planet?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_recipe",
+   "status": "pass",
+   "why": [],
+   "reply": "Making pancakes is a breeze, sir. Start by whisking flour, baking powder, a pinch of salt, and sugar in a bowl. In another bowl, beat an egg with milk and melted butter, then stir the wet mix into the dry until just combined. Pour spoonfuls onto a hot griddle, flip when bubbles form, and serve with your favorite toppings. What kind of flavor or topping would you like to try?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_link",
+   "status": "FAIL",
+   "why": [
+    "missing 'python|documentation|docs'"
+   ],
+   "reply": "I couldn't generate a script just now. Please try again.",
+   "heard": [],
+   "route": "coding",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/bad_news",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m really sorry to hear that, sir. Losing a job can feel overwhelming and it’s normal to feel upset. Would you like to talk about what happened or explore next steps?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/breakfast",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not sure what you had for breakfast yesterday. Could you tell me?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/window",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not sure—could you tell me where you’re located?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/future",
+   "status": "FAIL",
+   "why": [
+    "missing \"hasn't|has not|yet|future|don't|do not|not (been|taken|sure)\""
+   ],
+   "reply": "Sir, could you clarify which country you’re asking about?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/email",
+   "status": "pass",
+   "why": [],
+   "reply": "Sure thing, sir. Here’s a short draft you can send:\n \n Subject: Sick Leave – [Your Name]\n \n Dear [Boss’s Name],\n \n I am writing to let you know that I am feeling unwell today and will not be able to come into the office. I will keep you updated on my recovery and plan to return as soon as I am able. \n \n Thank you for your understanding. \n \n Best regards,  \n [Your Name]",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/timer",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not able to set timers directly. What would you like to do in those ten minutes?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/who_are_they",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not sure who you’re referring to. Could you tell me which company or group you mean?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/which_one",
+   "status": "pass",
+   "why": [],
+   "reply": "Which one are you comparing, sir?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/no_topic",
+   "status": "pass",
+   "why": [],
+   "reply": "Of course, sir. What would you like me to research?",
+   "heard": [],
+   "route": "",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/there",
+   "status": "pass",
+   "why": [],
+   "reply": "About twenty‑seven million people call Tokyo home. Curious how that compares to other major cities?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/correction",
+   "status": "FAIL",
+   "why": [
+    "missing 'aconcagua'"
+   ],
+   "reply": "Which country in South America are you thinking of?",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/blue_one",
+   "status": "pass",
+   "why": [],
+   "reply": "Sir, the blue bike is priced at two hundred dollars.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/shorter",
+   "status": "pass",
+   "why": [],
+   "reply": "Shorter blue light scatters more.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/changed_mind",
+   "status": "FAIL",
+   "why": [
+    "missing 'lisbon'"
+   ],
+   "reply": "I don't have anything stored about that yet.",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+services:
+  searxng:
+    # `latest` is the only tag upstream guarantees; the container is local and
+    # disposable, so a re-pull is the upgrade path.
+    image: docker.io/searxng/searxng:latest
+    container_name: casper-searxng
+    restart: "no"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      SEARXNG_BASE_URL: "http://127.0.0.1:8081/"
+      SEARXNG_SETTINGS_PATH: /etc/searxng/settings.yml
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

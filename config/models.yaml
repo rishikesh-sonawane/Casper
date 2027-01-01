@@ -1,0 +1,68 @@
+# Casper model registrations (local / offline mode)
+# Quantization + RAM footprint tuned for a 16GB M-series Mac.
+#
+# Cloud default (2026-11-19): llm.provider (Groq) serves the supervisor and
+# both specialist agents. The registrations below are used only when
+# `llm.provider: ollama` or `llm.agents.<role>.provider: ollama`.
+#
+# Roles:
+#   supervisor -> qwen3:8b           (fast conversational brain + routing, LLD Layer 5)
+#   coder      -> qwen2.5-coder:7b   (code generation + self-correction)
+#   router     -> qwen2.5-instruct:7b (optional lightweight intent classifier)
+#   research   -> deepseek-r1:14b    (deep reasoning / research agent; off hot path)
+#
+# keep_alive: supervisor stays resident (it is the hot path); coder/router/research
+# use keep_alive: 0 so the model manager can swap them out (16GB budget).
+
+models:
+  supervisor:
+    name: qwen3:8b
+    role: conversational brain + orchestration supervisor
+    quantization: Q4
+    ram_gb: 5.5
+    max_tokens: 4096
+    temperature: 0.55
+    keep_alive: 5m
+
+  coder:
+    name: qwen2.5-coder:7b
+    role: code generation + self-correction
+    quantization: Q8
+    ram_gb: 7.5
+    max_tokens: 8192
+    temperature: 0.2
+    keep_alive: 0
+
+  router:
+    name: qwen2.5-instruct:7b
+    role: lightweight command routing (optional)
+    quantization: Q8
+    ram_gb: 7.0
+    max_tokens: 2048
+    temperature: 0.1
+    keep_alive: 0
+
+  research:
+    name: deepseek-r1:14b
+    role: deep reasoning / research agent
+    quantization: Q4
+    ram_gb: 9.0
+    max_tokens: 8192
+    temperature: 0.6
+    keep_alive: 0
+
+embeddings:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  dim: 384
+  chunk_size: 512
+  overlap: 64
+
+# RAM budget on a 16GB Mac:
+#   supervisor (5.5) + coder (7.5)  = 13.0GB  -> survivable together
+#   supervisor (5.5) + research (9.0) = 14.5GB -> tight; prefer swapping
+# Use the LangGraph router to unload one before invoking the other
+# (Ollama keep_alive=0 for immediate unload).
+concurrency:
+  max_active_models: 1
+  ram_budget_gb: 16
+  unload_strategy: keep_alive_zero

@@ -1,0 +1,23 @@
+# Casper TTS dependencies — install in a SEPARATE Python 3.12 venv.
+#
+# kokoro-mlx requires Python <3.13, so it cannot live in the main 3.14 venv.
+# Create a dedicated venv (see docs/SETUP.md step 3):
+#   /opt/homebrew/bin/python3.12 -m venv .venv-tts
+#   .venv-tts/bin/pip install -r requirements-tts.txt
+#
+# The TTSEngine (src/l8_output/tts_engine.py) imports kokoro-mlx lazily and
+# degrades gracefully when it is missing; wire the .venv-tts interpreter in
+# Phase 2 when TTS is activated.
+
+kokoro-mlx==0.1.2
+
+# Qwen3-TTS backend (optional: audio.tts_provider: qwen3). Verified 2026-11-29:
+# installs mlx 0.32.5 (from 0.32.1) and leaves transformers/numpy/torch alone;
+# Kokoro still loads and synthesizes on the bumped mlx.
+mlx-audio==0.6.8
+
+# Shared deps so TTSEngine can import src.shared.* (logging + settings).
+# Keep pinned to the same versions used by the main .venv for consistency.
+python-json-logger==4.2.0
+PyYAML>=6.0
+numpy>=2.0

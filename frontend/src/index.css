@@ -1,0 +1,270 @@
+@import 'tailwindcss';
+
+@theme {
+  /* An evening room: plaster, bone and brass. Brass marks actions and live state only. */
+  --color-background: #191715;
+  --color-surface: #26221f;
+  --color-surface-2: #36312c;
+  --color-line: rgba(255, 238, 214, 0.1);
+  --color-foreground: #f3ede3;
+  --color-muted: #b8aea0;
+  --color-accent: #e6b566;
+  --color-accent-soft: rgba(230, 181, 102, 0.14);
+  --color-danger: #f0958a;
+  --color-success: #a9c9a0;
+
+  --font-display: Optima, Candara, 'Gill Sans', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--color-accent);
+  caret-color: var(--color-accent);
+  scrollbar-color: rgba(255, 238, 214, 0.2) transparent;
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: rgba(230, 181, 102, 0.35);
+}
+
+@layer base {
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+.pressable {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Things that arrive, once, as they are inserted. */
+.fade {
+  transition: opacity 180ms var(--ease-out);
+}
+
+.grow-in {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.rise {
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+@starting-style {
+  .fade,
+  .grow-in,
+  .rise {
+    opacity: 0;
+  }
+
+  .grow-in {
+    transform: scale(0.96);
+  }
+
+  .rise {
+    transform: translateY(4px);
+  }
+}
+
+.ring-once {
+  animation: ring-once 900ms var(--ease-out);
+}
+
+@keyframes ring-once {
+  from {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 8px;
+  }
+}
+
+/* ---- The room ----------------------------------------------------------- */
+/* Full light on the opening screen; the lamp goes down once there is text to read. */
+.room {
+  position: absolute;
+  inset: 0;
+  background: url('./assets/wall.webp') right top / cover no-repeat;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.room[data-dim='true'] {
+  opacity: 0.24;
+}
+
+/* The same wall under different light. The afternoon is the picture as painted. */
+.room[data-light='morning'] {
+  filter: saturate(0.4) brightness(1.16);
+}
+
+.room[data-light='evening'] {
+  filter: saturate(1.5) sepia(0.12) brightness(1.06);
+}
+
+.room[data-light='night'] {
+  filter: hue-rotate(185deg) saturate(0.55) brightness(0.86);
+}
+
+/* Chrome that stands in front of the wall. */
+.smoked {
+  background: rgba(24, 21, 19, 0.72);
+  backdrop-filter: blur(28px);
+}
+
+.tray {
+  background: rgba(40, 35, 31, 0.86);
+  backdrop-filter: blur(28px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 214, 0.08),
+    0 24px 48px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* Messages fade out under the top edge instead of being cut off. */
+.fade-top {
+  mask-image: linear-gradient(to bottom, transparent, #000 40px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .smoked,
+  .tray {
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
+}
+
+/* ---- Casper: one face, one expression per state -------------------------- */
+/* The window is up and to the right, so his shadow falls down and to the left. */
+.ghost-shadow {
+  filter: drop-shadow(-12px 16px 14px rgba(8, 5, 3, 0.5));
+}
+
+.ghost {
+  overflow: visible;
+}
+
+.ghost-eyes,
+.ghost-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The outer group looks at the pointer; the inner one keeps each state's expression. */
+.ghost-gaze {
+  transition: transform 120ms var(--ease-out);
+}
+
+.ghost[data-state='offline'] .ghost-gaze {
+  transform: none !important;
+}
+
+.ghost-eyes {
+  transition: transform 220ms var(--ease-out);
+}
+
+.ghost-mouth {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.ghost[data-state='idle'] .ghost-eyes {
+  animation: ghost-blink 6s linear infinite;
+}
+
+.ghost[data-state='listening'] .ghost-eyes {
+  transform: scale(1.18);
+}
+
+.ghost[data-state='thinking'] .ghost-eyes {
+  animation: ghost-ponder 2.4s var(--ease-out) infinite alternate;
+}
+
+.ghost[data-state='speaking'] .ghost-mouth {
+  opacity: 1;
+}
+
+.ghost[data-state='offline'] {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.ghost[data-state='offline'] .ghost-eyes {
+  transform: scaleY(0.15);
+}
+
+@keyframes ghost-blink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes ghost-ponder {
+  0%,
+  35% {
+    transform: translate(-1.5px, -2px);
+  }
+  65%,
+  100% {
+    transform: translate(1.5px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

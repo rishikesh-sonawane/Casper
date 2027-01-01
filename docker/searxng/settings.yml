@@ -1,0 +1,36 @@
+# SearXNG for Casper (last-plan.md P4).
+#
+# Bound to 127.0.0.1 by docker-compose.yml and never exposed: this instance is
+# Casper's private search backend, not a public metasearch page. That is why the
+# limiter and public-instance protections are off.
+use_default_settings: true
+
+general:
+  instance_name: "casper-search"
+
+server:
+  # Localhost only; a shared secret buys nothing on a loopback socket.
+  secret_key: "casper-local-searxng-not-a-public-instance"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  bind_address: "0.0.0.0"
+  port: 8080
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  # JSON is what research/search.py speaks; html is kept for manual debugging.
+  formats:
+    - html
+    - json
+
+ui:
+  static_use_hash: true
+
+outgoing:
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+  # Keep the result list stable enough for reranking five pages.
+  pool_connections: 100
+  pool_maxsize: 20

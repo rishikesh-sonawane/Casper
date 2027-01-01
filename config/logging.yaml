@@ -1,0 +1,49 @@
+# Structured JSON logging configuration (python-json-logger)
+
+version: 1
+disable_existing_loggers: false
+
+formatters:
+  json:
+    (): pythonjsonlogger.jsonlogger.JsonFormatter
+    format: "%(asctime)s %(levelname)s %(name)s %(message)s %(trace_id)s %(layer)s"
+    rename_fields:
+      asctime: ts
+      levelname: level
+      name: logger
+  plain:
+    format: "%(asctime)s %(levelname)s %(name)s: %(message)s"
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    formatter: plain
+    level: INFO
+  file:
+    class: logging.handlers.RotatingFileHandler
+    filename: sandbox/logs/casper.log
+    formatter: json
+    level: DEBUG
+    maxBytes: 10485760
+    backupCount: 5
+  error_file:
+    class: logging.handlers.RotatingFileHandler
+    filename: sandbox/logs/errors.log
+    formatter: json
+    level: ERROR
+    maxBytes: 5242880
+    backupCount: 3
+
+loggers:
+  casper:
+    level: INFO
+    handlers: [console, file]
+    propagate: false
+  casper.error:
+    level: ERROR
+    handlers: [error_file]
+    propagate: false
+
+root:
+  level: WARNING
+  handlers: [console]

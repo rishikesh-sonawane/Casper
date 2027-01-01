@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Casper — Voice</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; background: #0f1220; color: #e8eaf2;
+         display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; }
+  h1 { margin: 40px 0 4px; font-weight: 600; letter-spacing: .5px; }
+  p.sub { color: #8a90a8; margin: 0 0 30px; }
+  button { font-size: 18px; padding: 18px 34px; border-radius: 999px; border: none; cursor: pointer;
+           background: #3b82f6; color: white; font-weight: 600; transition: background .2s; }
+  button:disabled { background: #2a2f45; cursor: not-allowed; }
+  button.listening { background: #ef4444; }
+  #status { margin: 24px 0; font-size: 15px; color: #a5abc4; min-height: 22px; }
+  #heard { font-size: 20px; font-style: italic; color: #7dd3fc; max-width: 600px; text-align: center; min-height: 28px; }
+</style>
+</head>
+<body>
+  <h1>Talk to Casper</h1>
+  <p class="sub">Press the button, speak, and hear Casper reply.</p>
+  <button id="talk">Start listening</button>
+  <div id="status">Idle</div>
+  <div id="heard"></div>
+
+<script>
+const btn = document.getElementById('talk');
+const statusEl = document.getElementById('status');
+const heardEl = document.getElementById('heard');
+
+let ws, rec, stream, ctx;
+
+const SAMPLE_RATE = 16000;
+
+function setStatus(t) { statusEl.textContent = t; }
+function setHeard(t) { heardEl.textContent = t; }
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'agent_text') {
+      if (msg.is_final !== undefined) {
+        setHeard(`You said: “${msg.text}”`);
+      } else if (msg.text) {
+        setHeard(`Casper: “${msg.text}”`);
+        setStatus('Casper is speaking...');
+      }
+    } else if (msg.type === 'agent_audio') {
+      playPcm(msg.pcm, msg.sample_rate);
+    } else if (msg.type === 'error') {
+      setStatus(`Error: ${msg.text}`);
+    }
+  };
+  ws.onclose = () => setStatus('Disconnected');
+}
+
+let audioQueue = [];
+let playing = false;
+
+function playPcm(b64, sampleRate) {
+  audioQueue.push({ b64, sampleRate });
+  if (!playing) pumpAudio();
+}
+
+function pumpAudio() {
+  const item = audioQueue.shift();
+  if (!item) { playing = false; setStatus('Done — press to talk again'); return; }
+  playing = true;
+  const bytes = atob(item.b64);
+  const buf = new ArrayBuffer(bytes.length);
+  const view = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i++) view[i] = bytes.charCodeAt(i);
+  const pcm = new Int16Array(buf);
+
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  const audioBuf = ctx.createBuffer(1, pcm.length, item.sampleRate);
+  const chan = audioBuf.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) chan[i] = pcm[i] / 32768;
+
+  const src = ctx.createBufferSource();
+  src.buffer = audioBuf;
+  src.connect(ctx.destination);
+  src.onended = pumpAudio;
+  src.start();
+}
+
+async function startListening() {
+  setStatus('Requesting microphone...');
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  const source = ctx.createMediaStreamSource(stream);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  const samples = [];          // float32 chunks at native ctx.sampleRate
+  let recFrames = 0;
+
+  node.onaudioprocess = (e) => {
+    const input = e.inputBuffer.getChannelData(0);
+    samples.push(new Float32Array(input));
+    recFrames += input.length;
+  };
+  source.connect(node);
+  node.connect(ctx.destination);
+
+  btn.textContent = 'Stop';
+  btn.classList.add('listening');
+  setStatus('Listening... speak now, then press Stop');
+
+  await new Promise((resolve) => { btn.onclick = resolve; });
+
+  source.disconnect(); node.disconnect();
+  stream.getTracks().forEach((t) => t.stop());
+  btn.classList.remove('listening');
+  btn.textContent = 'Start listening';
+  btn.onclick = startListening;
+
+  if (recFrames === 0) { setStatus('Nothing recorded'); return; }
+
+  const total = samples.reduce((n, a) => n + a.length, 0);
+  const raw = new Float32Array(total);
+  let off = 0;
+  for (const a of samples) { raw.set(a, off); off += a.length; }
+
+  // Resample native ctx.sampleRate (typically 48000) down to 16000.
+  const pcm = resampleTo16k(raw, ctx.sampleRate);
+
+  setStatus(`Sending to Casper... (${(pcm.length / 16000).toFixed(1)}s)`);
+  const bytes = new Uint8Array(pcm.buffer);
+  let binary = '';
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  ws.send(JSON.stringify({
+    type: 'user_audio',
+    timestamp_ms: Date.now(),
+    sample_rate: SAMPLE_RATE,
+    pcm: btoa(binary),
+  }));
+}
+
+// Linear-interpolation resampler: float32 input -> int16 PCM at 16kHz.
+function resampleTo16k(floatIn, fromRate) {
+  if (fromRate === SAMPLE_RATE) {
+    const direct = new Int16Array(floatIn.length);
+    for (let i = 0; i < floatIn.length; i++) direct[i] = floatIn[i] * 32767;
+    return direct;
+  }
+  const outLen = Math.round(floatIn.length * (SAMPLE_RATE / fromRate));
+  const out = new Int16Array(outLen);
+  const ratio = floatIn.length / outLen;
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(i0 + 1, floatIn.length - 1);
+    const frac = pos - i0;
+    out[i] = (floatIn[i0] + (floatIn[i1] - floatIn[i0]) * frac) * 32767;
+  }
+  return out;
+}
+
+btn.onclick = startListening;
+connect();
+setStatus('Connected — press to talk');
+</script>
+</body>
+</html>

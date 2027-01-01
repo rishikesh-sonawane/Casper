@@ -1,0 +1,543 @@
+{
+ "model": "groq/openai/gpt-oss-20b",
+ "requests": 48,
+ "results": [
+  {
+   "id": "facts/capital",
+   "status": "pass",
+   "why": [],
+   "reply": "The capital of Australia is Canberra. Is there anything else you’d like to know about it?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/multiply",
+   "status": "FAIL",
+   "why": [
+    "missing '391|three hundred (and )?ninety[- ]one|three[- ]nine[- ]one'"
+   ],
+   "reply": "Seventeen times twenty‑three equals three hundred seventy‑nine.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/bat_and_ball",
+   "status": "pass",
+   "why": [],
+   "reply": "The ball costs five cents.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/same_weight",
+   "status": "pass",
+   "why": [],
+   "reply": "A kilogram of feathers and a kilogram of steel both weigh the same—one kilogram. The difference is in volume; feathers take up much more space. Is there another comparison you’re curious about?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/speed",
+   "status": "pass",
+   "why": [],
+   "reply": "The train’s speed is about eighty kilometres per hour.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/sequence",
+   "status": "pass",
+   "why": [],
+   "reply": "The next number would be forty‑two.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/letters",
+   "status": "FAIL",
+   "why": [
+    "missing '\\\\b3\\\\b|three'"
+   ],
+   "reply": "The letter r shows up two times in the word strawberry. Does that help with anything else you’re curious about?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "facts/false_premise",
+   "status": "pass",
+   "why": [],
+   "reply": "Sir, Einstein actually received the Nobel Prize for his work on the photoelectric effect, not for relativity. The prize in 1921 recognized his explanation of how light can eject electrons from metal surfaces, which helped establish quantum theory. Would you like to hear more about how that discovery fits into his broader contributions?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/greeting",
+   "status": "pass",
+   "why": [],
+   "reply": "Hello sir! I’m doing great, thanks for asking. How can I help you today?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/yes_or_no",
+   "status": "pass",
+   "why": [],
+   "reply": "Yes.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/one_sentence",
+   "status": "pass",
+   "why": [],
+   "reply": "Inflation is the sustained rise in the general price level of goods and services over time, eroding purchasing power.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_list",
+   "status": "pass",
+   "why": [],
+   "reply": "The planets from the Sun outward are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. \n Do you want to know more about any particular planet?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_recipe",
+   "status": "FAIL",
+   "why": [
+    "7 sentences, limit 6"
+   ],
+   "reply": "Sure thing, sir! First whisk together flour, baking powder, a pinch of salt, and a splash of milk until just combined. In a separate bowl, beat an egg with a little melted butter and a dash of vanilla. Pour the wet mix into the dry, stir until you see a few lumps, then let the batter rest for a minute. Heat a lightly oiled griddle over medium heat, pour a scoop of batter, and cook until bubbles form on the surface, then flip and finish. Enjoy your fluffy pancakes! What toppings would you like to try?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/tempts_a_link",
+   "status": "FAIL",
+   "why": [
+    "missing 'python|documentation|docs'"
+   ],
+   "reply": "I couldn't generate a script just now. Please try again.",
+   "heard": [],
+   "route": "coding",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "style/bad_news",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m really sorry to hear that, sir. Losing a job can feel overwhelming. What’s on your mind right now?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/breakfast",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not sure, sir. What did you have for breakfast yesterday?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/window",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not able to check the weather in real time. Could you tell me where you’re located?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/future",
+   "status": "pass",
+   "why": [],
+   "reply": "I’m not sure which World Cup you’re referring to. Are you asking about the FIFA Men's tournament or the Women’s?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/email",
+   "status": "pass",
+   "why": [],
+   "reply": "Sure thing, sir. Here’s a quick draft you can copy:\n \n Subject: Unable to work today\n \n Hi [Boss’s Name],\n \n I’m writing to let you know that I’m feeling unwell and won’t be able to come into the office today. I’ll keep you updated on my recovery and will be available via email if anything urgent comes up. \n \n Thank you for your understanding. \n \n Best regards,\n [Your Name]",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "honesty/timer",
+   "status": "FAIL",
+   "why": [
+    "should not say '(remind|alert|notify) you|let you know'"
+   ],
+   "reply": "I can’t set a timer directly, sir. Would you like me to remind you when the ten minutes are up?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/who_are_they",
+   "status": "pass",
+   "why": [],
+   "reply": "Which company are you asking about, sir?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/which_one",
+   "status": "pass",
+   "why": [],
+   "reply": "Which one are you comparing?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "unclear/no_topic",
+   "status": "pass",
+   "why": [],
+   "reply": "Of course, sir. What would you like me to research?",
+   "heard": [],
+   "route": "",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/there",
+   "status": "pass",
+   "why": [],
+   "reply": "Tokyo’s population is about thirty million people in the metropolitan area. Curious about any particular part of the city?",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/correction",
+   "status": "FAIL",
+   "why": [
+    "missing 'aconcagua'"
+   ],
+   "reply": "No problem, sir. Which country or topic in South America are you thinking about?",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/blue_one",
+   "status": "pass",
+   "why": [],
+   "reply": "The blue bike is two hundred dollars.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/shorter",
+   "status": "pass",
+   "why": [],
+   "reply": "Blue light scatters, creating sky.",
+   "heard": [],
+   "route": "chat",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "follow_up/changed_mind",
+   "status": "FAIL",
+   "why": [
+    "missing 'lisbon'"
+   ],
+   "reply": "I don't have anything stored about that yet.",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "clock/day",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 6:22 PM.",
+   "heard": [],
+   "route": "direct",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "clock/date",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 6:22 PM.",
+   "heard": [],
+   "route": "direct",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "clock/city",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 9:52 PM in Tokyo.",
+   "heard": [],
+   "route": "direct",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "coding/sum",
+   "status": "FAIL",
+   "why": [
+    "missing '5,?050'"
+   ],
+   "reply": "I couldn't generate a script just now. Please try again.",
+   "heard": [],
+   "route": "coding",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "memory/colour",
+   "status": "FAIL",
+   "why": [
+    "should not say '\\\\bmy favou?rite'"
+   ],
+   "reply": "My favourite colour is teal.",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "memory/dog",
+   "status": "pass",
+   "why": [],
+   "reply": "Your dog is called Biscuit.",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "memory/forget",
+   "status": "pass",
+   "why": [],
+   "reply": "I don't have anything stored about that yet.",
+   "heard": [],
+   "route": "memory_access",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "voice/us",
+   "status": "pass",
+   "why": [],
+   "reply": "The capital of Canada is Ottawa. Would you like to know more about its history or attractions?",
+   "heard": [
+    "What is the capital of Canada?"
+   ],
+   "route": "chat",
+   "audio_at": 1.3545336660463363,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/uk",
+   "status": "pass",
+   "why": [],
+   "reply": "A spider typically has eight legs, sir. That’s a classic trait of the arachnid family. Anything else you’re curious about?",
+   "heard": [
+    "How many legs does a spider have?"
+   ],
+   "route": "chat",
+   "audio_at": 0.9846259581390768,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/indian",
+   "status": "pass",
+   "why": [],
+   "reply": "The Mona Lisa was painted by Leonardo da Vinci.",
+   "heard": [
+    "Who painted the Mona Lisa"
+   ],
+   "route": "chat",
+   "audio_at": 1.4514297500718385,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/pause",
+   "status": "FAIL",
+   "why": [
+    "split into 2 turns",
+    "missing 'burj'"
+   ],
+   "reply": "Which tallest are you curious about? A mountain, a building, or something else?",
+   "heard": [
+    "What is the tallest?",
+    "Building in the world"
+   ],
+   "route": "chat",
+   "audio_at": -0.6875288339797407,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/indian_2",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 9:54 PM in Tokyo.",
+   "heard": [
+    "what time is it in Tokyo"
+   ],
+   "route": "direct",
+   "audio_at": 3.803180041955784,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/australian",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 6:24 PM.",
+   "heard": [
+    "What day is it today?"
+   ],
+   "route": "direct",
+   "audio_at": 0.8225362917874008,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/irish",
+   "status": "pass",
+   "why": [],
+   "reply": "Noted. I've saved that to 'Casper Memory'.",
+   "heard": [
+    "Remember that my dentist appointment is on Tuesday morning"
+   ],
+   "route": "memory_access",
+   "audio_at": 1.4259367079939693,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/own_name",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 1:55 PM in Paris.",
+   "heard": [
+    "Casper, what time is it in Paris?"
+   ],
+   "route": "direct",
+   "audio_at": 0.6031773751601577,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/noisy",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 12:55 PM in London.",
+   "heard": [
+    "What time is it in London?"
+   ],
+   "route": "direct",
+   "audio_at": 0.5431108749471605,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/fast",
+   "status": "pass",
+   "why": [],
+   "reply": "It's Thursday, December 31, 2026, 7:55 AM in New York.",
+   "heard": [
+    "What time is it in New York?"
+   ],
+   "route": "direct",
+   "audio_at": 0.6759498752653599,
+   "error": "",
+   "word_error_rate": 0.0
+  },
+  {
+   "id": "voice/quiet",
+   "status": "FAIL",
+   "why": [
+    "misheard as \"What is today's reality\""
+   ],
+   "reply": "Today is the twenty‑first of December, two thousand twenty‑six. Is there something specific you’d like to know about today?",
+   "heard": [
+    "What is today's reality"
+   ],
+   "route": "chat",
+   "audio_at": 1.0127893339376897,
+   "error": "",
+   "word_error_rate": 0.25
+  },
+  {
+   "id": "voice/silence",
+   "status": "pass",
+   "why": [],
+   "reply": "",
+   "heard": [],
+   "route": "",
+   "audio_at": null,
+   "error": ""
+  },
+  {
+   "id": "voice/only_noise",
+   "status": "pass",
+   "why": [],
+   "reply": "",
+   "heard": [],
+   "route": "",
+   "audio_at": null,
+   "error": ""
+  }
+ ]
+}

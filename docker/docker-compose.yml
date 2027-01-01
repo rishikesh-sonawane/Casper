@@ -1,0 +1,38 @@
+# Casper deployment: one backend container. It serves the React frontend
+# (frontend/dist) and the /ws conversation protocol on the same port, so there
+# is no second UI container and no OpenAI-compatible /v1 shim.
+#
+# The image builds the React UI itself (node stage in Dockerfile.backend) and
+# bakes frontend/dist in, so a clean checkout is enough.
+#
+# What is NOT here (and why):
+#   - ollama  -> runs NATIVELY on the host (`ollama serve` / menu-bar app).
+#     Apple Silicon Metal GPU is not exposed to containers; Docker makes the
+#     LLMs CPU-only, which breaks the latency budget.
+#   - chroma  -> embedded via chromadb.PersistentClient inside the backend
+#     (see src/l7_memory/chroma_manager.py). No separate server.
+#   - postgres -> unused; all persistence is SQLite.
+#   - livekit -> livekit-server SFU runs natively on the host (brew install
+#     livekit) because audio/WebRTC needs host devices. Config lives in
+#     config/settings.yaml -> livekit.
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: ../.env  # provider keys
+        required: false
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      LOG_LEVEL: INFO
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../data:/app/data
+    restart: unless-stopped
+
+volumes: {}

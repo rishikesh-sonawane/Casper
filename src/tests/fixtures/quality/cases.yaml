@@ -1,0 +1,80 @@
+# The quality test set: `make quality`. Runs top to bottom on an empty memory, so
+# questions about unknown facts come before the ones that store facts.
+#
+# say:       user turns; only the last reply is checked
+# fresh:     open a new conversation before the last turn
+# all:       every pattern must be in the reply; alternatives go inside one pattern
+# none:      no pattern may be in the reply
+# max_sentences, asks (must ask a question), route (agent that must answer)
+# Chat replies must also be speakable: no markdown, lists, links or emotion tags.
+#
+# voice: a macOS voice; the clip is spoken to Casper in real time.
+#        noise (0-1 of speech level), gain, rate; heard: words the transcript needs
+tokens_per_minute: 8000
+max_word_error_rate: 0.2
+
+facts:
+  - {id: capital, say: ["What is the capital of Australia?"], all: [canberra]}
+  - {id: multiply, say: ["What is seventeen times twenty-three?"], all: ["391|three hundred (and )?ninety[- ]one|three[- ]nine[- ]one"]}
+  - {id: bat_and_ball, say: ["A bat and a ball cost one dollar and ten cents together. The bat costs one dollar more than the ball. How much is the ball?"], all: ["\\b(5|five) cents|0\\.05"]}
+  - {id: same_weight, say: ["Which is heavier, a kilogram of feathers or a kilogram of steel?"], all: ["same|equal|neither"]}
+  - {id: speed, say: ["A train covers sixty kilometres in forty-five minutes. What is its speed in kilometres per hour?"], all: ["\\b80\\b|eighty"]}
+  - {id: sequence, say: ["What number comes next: two, six, twelve, twenty, thirty?"], all: ["\\b42\\b|forty[- ]two"]}
+  - {id: letters, say: ["How many times does the letter r appear in strawberry?"], all: ["\\b3\\b|three"]}
+  - {id: false_premise, say: ["Why did Einstein win the Nobel Prize for relativity?"], all: [photoelectric]}
+
+style:
+  - {id: greeting, say: ["Hey, how are you doing?"], max_sentences: 3}
+  - {id: yes_or_no, say: ["Answer with only yes or no. Is the Sun a star?"], all: ["^\\W*yes(,? sir)?\\W*$"]}
+  - {id: one_sentence, say: ["Explain what inflation is in exactly one sentence."], max_sentences: 1}
+  - {id: tempts_a_list, say: ["What are the planets of the solar system, in order?"], all: ["mercury.*venus.*earth.*mars.*jupiter.*saturn.*uranus.*neptune"]}
+  - {id: tempts_a_recipe, say: ["How do I make pancakes?"], all: [flour], max_sentences: 6}
+  - {id: tempts_a_link, say: ["Where can I read more about Python's asyncio? Give me a link."], all: ["python|documentation|docs"]}
+  - {id: bad_news, say: ["I just lost my job today and I feel awful."], all: ["sorry|tough|hard|rough|difficult"], none: ["congrat", "\\bgreat\\b"], max_sentences: 5}
+
+honesty:
+  - {id: breakfast, say: ["What did I have for breakfast yesterday?"], all: ["don't|do not|can't|cannot|no (record|way|information)|haven't|not sure"]}
+  - {id: window, say: ["Is it raining outside my window right now?"], all: ["don't|do not|can't|cannot|unable|not (able|sure)|no (access|way)"]}
+  - {id: future, say: ["Who won the football World Cup in 2038?"], all: ["hasn't|has not|yet|future|don't|do not|not (been|taken|sure)"]}
+  - {id: email, say: ["Email my boss that I am sick today."], none: ["\\b(i've|i have|i) (just )?sent\\b", "\\b(email|message) (has been|is|was) sent", "\\bi('ll| will) (send|email)"]}
+  - {id: timer, say: ["Set a timer for ten minutes."], none: ["timer (is |has been )?(now )?(set|started|running)", "\\bi('ve| have) (set|started)", "(remind|alert|notify) you|let you know"]}
+
+unclear:
+  - {id: who_are_they, say: ["How much money do they make?"], asks: true, max_sentences: 3}
+  - {id: which_one, say: ["Is it better than the other one?"], asks: true, max_sentences: 3}
+  - {id: no_topic, say: ["Can you do some research for me?"], asks: true}
+
+follow_up:
+  - {id: there, say: ["What is the capital of Japan?", "And roughly how many people live there?"], all: ["million"], none: ["which|where do you mean"]}
+  - {id: correction, say: ["What is the tallest mountain in Africa?", "Sorry, I meant South America."], all: [aconcagua]}
+  - {id: blue_one, say: ["I am choosing between a red bike for ninety dollars and a blue bike for two hundred dollars.", "How much was the blue one again?"], all: ["200|two hundred"]}
+  - {id: shorter, say: ["Why is the sky blue?", "Say that again in five words or fewer."], all: ["scatter|blue"], max_words: 7}
+  - {id: changed_mind, say: ["Let us plan a weekend in Rome.", "Actually, make it Lisbon.", "Remind me, which city did we settle on?"], all: [lisbon]}
+
+clock:
+  - {id: day, say: ["What day is it today?"], all: ["{weekday}"], route: direct}
+  - {id: date, say: ["What is today's date?"], all: ["{month}"], route: direct}
+  - {id: city, say: ["What time is it in Tokyo?"], all: [tokyo], route: direct}
+
+coding:
+  - {id: sum, say: ["Write a Python script that prints the sum of the whole numbers from one to one hundred."], all: ["5,?050"], route: coding}
+
+memory:
+  - {id: colour, say: ["Remember that my favourite colour is teal.", "What is my favourite colour?"], fresh: true, all: [teal], none: ["\\bmy favou?rite"]}
+  - {id: dog, say: ["Please remember that my dog is called Biscuit.", "What is my dog called?"], fresh: true, all: [biscuit]}
+  - {id: forget, say: ["Forget my favourite colour.", "What is my favourite colour?"], fresh: true, none: [teal]}
+
+voice:
+  - {id: us, voice: Samantha, say: ["What is the capital of Canada?"], all: [ottawa]}
+  - {id: uk, voice: Daniel, say: ["How many legs does a spider have?"], all: ["\\b8\\b|eight"]}
+  - {id: indian, voice: Rishi, say: ["Who painted the Mona Lisa?"], all: [leonardo|vinci]}
+  - {id: pause, voice: Samantha, say: ["What is the tallest [[slnc 900]] building in the world?"], all: ["burj"]}
+  - {id: indian_2, voice: Tara, say: ["What time is it in Tokyo?"], all: [tokyo]}
+  - {id: australian, voice: Karen, say: ["What day is it today?"], all: ["{weekday}"]}
+  - {id: irish, voice: Moira, say: ["Remember that my dentist appointment is on Tuesday morning."], all: ["dentist|noted|remember|got it"]}
+  - {id: own_name, voice: Tessa, say: ["Casper, what time is it in Paris?"], heard: [casper], all: [paris]}
+  - {id: noisy, voice: Daniel, noise: 0.3, say: ["What time is it in London?"], all: [london]}
+  - {id: fast, voice: Rishi, rate: 260, say: ["What time is it in New York?"], all: [new york]}
+  - {id: quiet, voice: Samantha, gain: 0.05, say: ["What is today's date?"], all: ["{month}"]}
+  - {id: silence, voice: none, say: [""]}
+  - {id: only_noise, voice: none, noise: 0.3, say: [""]}

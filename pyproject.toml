@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casper"
+version = "0.1.0"
+description = "Casper: 9-layer feature-driven local AI agent with sandbox isolation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Casper Team" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+]
+# One dependency list, not two: requirements.txt is what `make install` uses,
+# so the built package reads the same file instead of drifting from it.
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "pytest-mock>=3.14",
+    "black>=24.0",
+    "isort>=5.13",
+    "mypy>=1.10",
+    "ruff>=0.5",
+]
+
+# The code imports `src.l1_frontend`, ... — so the `src` directory itself is the
+# top-level package. Discovery at repo root (not `where = ["src"]`, which
+# installed the layers as top-level modules and made the console script
+# unresolvable). Tests are not shipped.
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+exclude = ["src.tests*", "src.*.tests*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[project.scripts]
+casper = "src.main:main"
+
+[tool.coverage.run]
+source = ["src"]
+# Tests cover themselves by virtue of being imported; count production code only.
+omit = ["src/tests/*"]
+
+[tool.coverage.report]
+# Floor pinned to the measured figure on 2026-12-07: 85% of 6277 production
+# statements. Raise it as tests are added; do not lower it to make a build pass.
+fail_under = 85
+
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,39 @@
+# openWakeWord 0.6.0 training config for the custom "hey casper" model.
+# Paths are resolved relative to the repository root by
+# scripts/train_wake_word.py. Source assets are documented in
+# docs/plans/04-hey-casper-wake-word.md (D3); never commit downloaded data.
+model_name: hey_casper
+output_dir: models/wake
+target_phrase:
+  - "hey casper"
+n_samples: 2000
+n_samples_val: 500
+tts_batch_size: 16
+augmentation_rounds: 1
+augmentation_batch_size: 16
+background_paths:
+  - data/wake_training/background
+background_paths_duplication_rate:
+  - 1
+rir_paths:
+  - data/wake_training/rir
+feature_data_files:
+  ACAV100M_sample: data/wake_training/openwakeword_features_ACAV100M_2000_hrs_16bit.npy
+false_positive_validation_data_path: data/wake_training/validation_set_features.npy
+model_type: dnn
+layer_size: 32
+steps: 10000
+max_negative_weight: 1500
+target_false_positives_per_hour: 0.2
+batch_n_per_class:
+  ACAV100M_sample: 1024
+  positive: 50
+  adversarial_negative: 50
+custom_negative_phrases:
+  - "hey capture"
+  - "hey caster"
+  - "hey caspar"
+  - "a casper"
+  - "hey jasper"
+total_length: 32000
+piper_sample_generator_path: vendor/piper-sample-generator
