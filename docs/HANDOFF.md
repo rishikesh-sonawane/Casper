@@ -1,6 +1,6 @@
 # Handoff: read this first
 
-**Updated**: 2027-01-01. Branch `feature/production-assistant`. The 2027-01-01 work is committed and pushed. The old Groq key was stripped from history first; it still works, so revoke it when the console allows. The local branch `backup-before-key-removal` still holds it: never push that branch. The pause fix had its live run on the normal model (5 of 6; all split questions rejoined). The full 48-question Groq score is queued for about 20:09 on 2027-01-01 (`docs/quality/README.md`); a background script of that session runs it. When this page and the code disagree, the code wins.
+**Updated**: 2027-01-01. Branch `main` (`feature/production-assistant` was merged into it by fast-forward on 2027-01-01). The 2027-01-01 work is committed and pushed, including "Hey Casper", tested live through the Mac's microphone. The old Groq key was stripped from history first; it still works, so revoke it when the console allows. The local branch `backup-before-key-removal` still holds it: never push that branch. The pause fix had its live run on the normal model (5 of 6; all split questions rejoined). The full 48-question Groq score is queued for about 20:09 on 2027-01-01 (`docs/quality/README.md`); a background script of that session runs it. When this page and the code disagree, the code wins.
 
 To resume, say "continue the roadmap". The next step is under [Next steps](#next-steps).
 
