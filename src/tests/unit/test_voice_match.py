@@ -45,6 +45,7 @@ def test_off_until_enrolled(monkeypatch):
         (False, "", True, True),  # you, still talking
         (True, "and now the weather", True, False),  # a TV
         (True, "no, stop", True, True),  # stop words work for anyone
+        (True, "Hey Caspar", True, True),  # however it is spelled
         (False, "mm hmm", False, False),
     ],
 )

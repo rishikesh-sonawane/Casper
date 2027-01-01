@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 from starlette.websockets import WebSocketDisconnect
 
 from src.l1_frontend.greetings import GreetingSelector
-from src.l2_speech import voice_match
+from src.l2_speech import backup_stt, voice_match
 from src.l2_speech.vad_engine import FRAME_SAMPLES
 from src.l2_speech.voice_pipeline import VoicePipeline
 from src.l2_speech.voice_session import VoiceSession, is_backchannel
@@ -484,7 +484,7 @@ async def _judge_barge_in(
 
     def hear() -> str:
         pipe.load_models()
-        return str(pipe.stt.transcribe(clip, final=True).text)
+        return backup_stt.fix_spelling(str(pipe.stt.transcribe(clip, final=True).text))
 
     try:
         other = await asyncio.to_thread(voice_match.someone_else, clip)

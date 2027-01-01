@@ -32,8 +32,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as name:
         audio = [voice_match.voiced(read(path, Path(name))) for path in files]
     seconds = sum(len(a) for a in audio) / 16000
-    if seconds < 2:
-        sys.exit(f"Only {seconds:.1f} s of speech: record at least 10 s.")
+    if seconds < 15:
+        sys.exit(f"Only {seconds:.1f} s of speech: record about 30 s.")
     voice_match.profile_path().parent.mkdir(parents=True, exist_ok=True)
     np.save(voice_match.profile_path(), voice_match.embed(np.concatenate(audio)))
     print(f"Learned your voice from {seconds:.1f} s of speech.")
