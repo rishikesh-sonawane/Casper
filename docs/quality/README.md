@@ -2,6 +2,10 @@
 
 Made by `make quality` (cases: `src/tests/fixtures/quality/cases.yaml`). New runs are saved in `data/artifacts/quality/`, which git ignores; copy the ones worth keeping here.
 
+## 2027-01-01 20:43, new chat prompt (roadmap 1.7)
+
+43/48, median 1.29 s (`2027-01-01_204340.json`). Failed: three misheard voice cases, and two out-of-date rules (`honesty/window` answers from live weather; `honesty/timer` really sets a timer).
+
 ## 2027-01-01 20:11, `gemini-3.1-flash-lite` with `minimal` chat effort
 
 41/48, median 1.33 s to first audio (`2027-01-01_201151.json`). Failed: `voice/pause`, `voice/australian`, `voice/quiet` (misheard, roadmap 1.8), `follow_up/shorter`, two `style` cases and `honesty/timer` (the timer now really is set; the rule is out of date).

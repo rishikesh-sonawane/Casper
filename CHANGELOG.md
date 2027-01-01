@@ -4,6 +4,10 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- **"I'm ..." gets a normal answer (2027-01-01)**: a fact said in passing is saved quietly instead of being answered with "Noted".
+- **Shorter, more natural replies (2027-01-01, roadmap 1.7)**: the chat prompt has fewer rules and a few examples.
+
 ### Added
 - **Only your voice talks over Casper (2027-01-01, roadmap 1.5)**: after `scripts/enroll_voice.py`, a TV or another person no longer stops a reply; "stop", "wait" and "Casper" still work for anyone. Needs `sherpa-onnx` and the speaker model in `models/speaker/`. Delete `data/voice_profile.npy` to turn it off.
 
