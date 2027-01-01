@@ -553,6 +553,40 @@ class TestAlwaysOnFrames:
         assert any(f.get("type") == "wake" for f in frames)
         assert len(created) == 1
 
+    async def test_re_arming_drops_old_audio_and_wakes_again(self, monkeypatch):
+        from src.l2_speech.wake_session import WakeSession
+        from src.tests.unit.test_wake_session import FakeWakeWordDetector
+
+        cancelled: list[bool] = []
+
+        class Stale:
+            def cancel(self) -> None:
+                cancelled.append(True)
+
+        monkeypatch.setattr(
+            webui_server,
+            "_wake_session",
+            lambda pipe: WakeSession(detector=FakeWakeWordDetector(trigger_after=1)),
+        )
+        pipe = VoicePipeline(processor=None)
+        ws = _FakeWebSocket()
+        socket = _ws(ws)
+        pcm = base64.b64encode(bytes(2560)).decode()
+        arm = json.dumps({"type": "always_on", "enabled": True})
+        hear = json.dumps({"type": "user_audio", "pcm": pcm, "mode": "wake"})
+
+        await webui_server._handle_frame(socket, pipe, arm)
+        await webui_server._handle_frame(socket, pipe, hear)
+        monkeypatch.setitem(webui_server._sessions, id(socket), Stale())  # the quiet window
+        await webui_server._handle_frame(socket, pipe, arm)
+        await webui_server._handle_frame(socket, pipe, hear)
+
+        wakes = [f for f in map(json.loads, ws.sent) if f["type"] == "wake"]
+        assert len(wakes) == 2
+        assert wakes[0]["follow_up_s"] > 4  # longer than a short question takes to finish
+        assert cancelled == [True]
+        assert id(socket) not in webui_server._sessions
+
     async def test_missing_model_reports_an_error_instead_of_listening(self, monkeypatch):
         monkeypatch.setattr(webui_server, "_wake_sessions", {})
         monkeypatch.setattr("src.l2_speech.wake_word_detector.SpokenWakeDetector.load_model", lambda self: None)
@@ -577,6 +611,21 @@ class TestAlwaysOnFrames:
         )
         assert webui_server._wake_sessions == {}
 
+
+
+@pytest.mark.parametrize(
+    ("said", "ends"),
+    [
+        ("No that would be all thank you you can do", True),
+        ("That's all.", True),
+        ("Okay, bye.", True),
+        ("Is that all you know?", False),
+        ("Okay.", False),
+        ("That is all wrong, try again", False),
+    ],
+)
+def test_farewell(said, ends):
+    assert webui_server._is_farewell(said) is ends
 
 
 class TestOrigin:

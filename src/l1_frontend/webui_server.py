@@ -12,6 +12,7 @@ import base64
 import ipaddress
 import json
 import logging
+import re
 import sys
 import threading
 import time
@@ -481,6 +482,12 @@ async def _judge_barge_in(
     await _send(websocket, {"type": "barge_verdict", "interrupt": stop})
 
 
+def _is_farewell(text: str) -> bool:
+    said = " ".join(re.findall(r"[a-z']+", text.lower()))
+    pattern = str(get_setting("wake_word", "farewell_pattern", default=""))
+    return bool(pattern) and re.search(pattern, said) is not None
+
+
 def _wake_session(pipe: VoicePipeline) -> WakeSession:
     if get_setting("wake_word", "engine", default="model") != "words":
         return WakeSession()
@@ -861,6 +868,11 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         current_session().restart(payload.get("turns"), keep_document=bool(payload.get("keep_document")))
     elif msg_type == "always_on":
         key = id(websocket)
+        # Nothing heard before this belongs to the next question.
+        stale = _sessions.pop(key, None)
+        if stale is not None:
+            stale.cancel()
+        _forget_unfinished(current_session())
         if payload.get("enabled"):
             wake = _wake_session(pipe)
             if not await asyncio.to_thread(wake.prepare):
@@ -884,7 +896,8 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         if payload.get("mode") == "wake":
             listener = _wake_sessions.get(id(websocket))
             if listener is not None and await asyncio.to_thread(listener.add_pcm, pcm):
-                await _send(websocket, {"type": "wake"})
+                follow_up_s = float(get_setting("wake_word", "follow_up_s", default=8))
+                await _send(websocket, {"type": "wake", "follow_up_s": follow_up_s})
                 await _send(websocket, {"type": MessageType.STATUS.value, "state": "listening"})
             return
         if payload.get("final", True) is False:
@@ -943,6 +956,8 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         if text.strip():
             heard = bytes(session.audio) if session is not None else b""
             await _run_turn(websocket, pipe, text, started_at, heard=heard)
+        if _is_farewell(text):
+            await _send(websocket, {"type": "farewell"})
         await _send(websocket, {"type": MessageType.STATUS.value, "state": "idle"})
     elif msg_type == "interrupt":
         # No reply is running (``_cancel_turn`` handles that case): the user cut

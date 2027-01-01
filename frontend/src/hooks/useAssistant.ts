@@ -64,6 +64,7 @@ interface ServerFrame {
   replaces_previous?: boolean
   emotion?: string
   interrupt?: boolean
+  follow_up_s?: number
   code?: string
   agent?: string
   sources?: ResearchSource[]
@@ -143,6 +144,8 @@ export function useAssistant() {
   const discardReplyRef = useRef(false)
   const preRollRef = useRef<ArrayBuffer[]>([])
   const micModeRef = useRef<'wake' | 'talk'>('talk')
+  const followUpRef = useRef(0)
+  const [leaving, setLeaving] = useState(false)
   const micNodesRef = useRef<{
     stream: MediaStream
     source: MediaStreamAudioSourceNode
@@ -433,7 +436,12 @@ export function useAssistant() {
           playEarcon('wake')
           // B1: wake phrase heard by the daemon — switch this mic to talk mode.
           micModeRef.current = 'talk'
+          followUpRef.current = frame.follow_up_s ?? 0
+          setLeaving(false)
           setIsListening(true)
+          break
+        case 'farewell':
+          setLeaving(true)
           break
         case 'barge_verdict':
           if (verdictTimerRef.current === null) break
@@ -720,17 +728,46 @@ registerProcessor('pcm-processor', PCMProcessor)
     stopMicRef.current = stopMic
   }, [stopMic])
 
+  // Keeps the mic open but only listens for the wake phrase again.
+  const waitForWake = useCallback(() => {
+    micModeRef.current = 'wake'
+    preRollRef.current = []
+    setPartialTranscript('')
+    setIsListening(false)
+    setLeaving(false)
+    const socket = wsRef.current
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: 'always_on', enabled: true }))
+    }
+  }, [])
+
+  // After a wake, a follow-up needs no wake phrase until it has been quiet a while.
+  useEffect(() => {
+    if (!isAlwaysOn || !isListening || isThinking || isSpeaking) return
+    if (!leaving && !followUpRef.current) return
+    const timer = window.setTimeout(waitForWake, leaving ? 0 : followUpRef.current * 1000)
+    return () => window.clearTimeout(timer)
+  }, [isAlwaysOn, isListening, isThinking, isSpeaking, partialTranscript, leaving, waitForWake])
+
   // Mic + always-on toggles; always-on remains simulated pending B1.
   const toggleListening = useCallback(() => {
     setIsListening((prev) => {
       const next = !prev
       if (next) {
         void speakGreeting()
+        micModeRef.current = 'talk'
         void startMic()
+      } else if (isAlwaysOn) {
+        // Finish what was said, then go back to the wake phrase.
+        const socket = wsRef.current
+        if (socket?.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: 'user_audio', pcm: '', sample_rate: 16000, final: true }))
+        }
+        waitForWake()
       } else stopMic()
       return next
     })
-  }, [speakGreeting, startMic, stopMic])
+  }, [isAlwaysOn, speakGreeting, startMic, stopMic, waitForWake])
 
   // Always-on: stream mic audio to the daemon's wake-word detector (B1).
   // Built-in openWakeWord models are placeholders until a custom
@@ -748,11 +785,12 @@ registerProcessor('pcm-processor', PCMProcessor)
         void startMic()
       } else {
         micModeRef.current = 'talk'
-        if (isListening) stopMic()
+        setIsListening(false)
+        stopMic()
       }
       return next
     })
-  }, [isListening, speakGreeting, startMic, stopMic])
+  }, [speakGreeting, startMic, stopMic])
 
   useEffect(() => {
     return () => {

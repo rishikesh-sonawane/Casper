@@ -271,6 +271,12 @@ wake_word:
   engine: "words"
   phrases: ["hey casper", "hey caspar", "hey kasper", "hey caspa", "hay casper", "he casper", "he caspar"]  # spellings the transcriber uses
   retry_peak: 8000   # a missed utterance is heard once more at this volume
+  # Seconds of quiet after a reply in which a follow-up needs no wake phrase;
+  # then Casper waits for the phrase again. 0 keeps listening until switched off.
+  # Keep it above turn_detector.short_utterance_max_wait_ms.
+  follow_up_s: 8
+  # Said on its own, this ends the follow-up window at once.
+  farewell_pattern: "^(?:(?:no|okay|ok|alright|thanks|thank you|casper) )*(?:that(?: is|'s| would be| will be)? (?:all|it)|goodbye|bye(?: bye)?|nothing else)(?: (?:for now|thanks|thank you|casper|sir|you can (?:go|do)))*$"
   threshold: 0.5
   # B1 placeholder: openWakeWord built-ins (e.g. "alexa", "hey_jarvis").
   # E4: set model_path to a trained "hey casper" model to change the phrase
