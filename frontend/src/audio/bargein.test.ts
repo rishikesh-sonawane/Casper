@@ -37,6 +37,6 @@ describe('createBargeInDetector', () => {
   })
 
   it('stops for speech that goes on, without asking', () => {
-    expect(actions([5, ...Array(10).fill(900)])).toEqual(['duck', 'interrupt'])
+    expect(actions([5, ...Array(10).fill(900)])).toEqual(['duck', 'check-long'])
   })
 })

@@ -674,14 +674,14 @@ registerProcessor('pcm-processor', PCMProcessor)
         setMicLevel(Math.min(1, rms / 3000))
         const bargeIn = detectBargeInRef.current(rms, sourcesRef.current.size > 0)
         if (bargeIn === 'duck') setVolume(DUCKED_VOLUME)
-        if (bargeIn === 'interrupt') interruptPlayback()
         // Hold the mic back while Casper speaks, or its own echo becomes the
         // next turn. The last 800ms are kept so a barge-in's opening words are
         // sent right after the interrupt.
         preRollRef.current.push(event.data)
         // A short sound is kept whole until the server says whether it was words.
-        if (bargeIn === 'check') {
-          socket.send(JSON.stringify({ type: 'barge_check', pcm: toBase64(preRollRef.current) }))
+        if (bargeIn === 'check' || bargeIn === 'check-long') {
+          const long = bargeIn === 'check-long'
+          socket.send(JSON.stringify({ type: 'barge_check', pcm: toBase64(preRollRef.current), long }))
           verdictTimerRef.current = window.setTimeout(interruptPlayback, VERDICT_TIMEOUT_MS)
         }
         if (detectBargeInRef.current.holding()) return

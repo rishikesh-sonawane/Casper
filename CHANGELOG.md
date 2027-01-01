@@ -5,6 +5,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 ## [Unreleased]
 
 ### Added
+- **Only your voice talks over Casper (2027-01-01, roadmap 1.5)**: after `scripts/enroll_voice.py`, a TV or another person no longer stops a reply; "stop", "wait" and "Casper" still work for anyone. Needs `sherpa-onnx` and the speaker model in `models/speaker/`. Delete `data/voice_profile.npy` to turn it off.
+
+### Added
 - **Backup transcriber (2027-01-01, roadmap 1.8)**: when Casper hears speech but gets no words, local Whisper tries (`stt.backup_model`). Common misspellings of "Casper" are corrected (`stt.spellings`). Needs `faster-whisper`.
 
 ### Changed

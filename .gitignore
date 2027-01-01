@@ -69,3 +69,6 @@ coverage.xml
 
 # The user's own voice recordings (the repository is public).
 data/wake_samples/
+
+# Learned from your voice (scripts/enroll_voice.py)
+data/voice_profile.npy

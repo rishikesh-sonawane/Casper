@@ -8,8 +8,8 @@ const LOUD_CHUNKS = 3
 const LONG_CHUNKS = 10
 const END_CHUNKS = 4
 
-/** `duck`: lower the volume. `check`: a short utterance ended, ask what it was. `interrupt`: stop now. */
-export type BargeIn = 'duck' | 'check' | 'interrupt' | null
+/** `duck`: lower the volume. `check`: a short utterance ended, ask what it was. `check-long`: still talking, ask who. */
+export type BargeIn = 'duck' | 'check' | 'check-long' | null
 
 /**
  * Follows the user talking over Casper, one 100 ms mic chunk at a time.
@@ -37,7 +37,8 @@ export function createBargeInDetector() {
       }
       if (speech.age - speech.quiet < LONG_CHUNKS) return null
       speech = null
-      return 'interrupt'
+      checking = true
+      return 'check-long'
     }
     if (!isPlaying) {
       recent = []

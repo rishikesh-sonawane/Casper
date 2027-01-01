@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 from starlette.websockets import WebSocketDisconnect
 
 from src.l1_frontend.greetings import GreetingSelector
+from src.l2_speech import voice_match
 from src.l2_speech.vad_engine import FRAME_SAMPLES
 from src.l2_speech.voice_pipeline import VoicePipeline
 from src.l2_speech.voice_session import VoiceSession, is_backchannel
@@ -60,6 +61,7 @@ _greeting_selector = GreetingSelector()
 _DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 _sessions: dict[int, VoiceSession] = {}
 _wake_sessions: dict[int, WakeSession] = {}
+_other_voice: dict[int, float] = {}
 _conversations: dict[int, SessionState] = {}
 _turns: dict[int, asyncio.Task[None]] = {}
 # Last = the page the user used last; only that one is told what to say aloud.
@@ -404,12 +406,17 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
         try:
             while True:
                 frame = await websocket.receive_text()
-                clip = _barge_clip(frame)
-                if clip is not None:
+                heard = _barge_clip(frame)
+                if heard is not None:
+                    clip, long = heard
                     # Not queued: the reply it is about may still be running.
                     check = asyncio.create_task(
                         _judge_barge_in(
-                            websocket, pipe, clip, asked=bool(conversation.pending_actions)
+                            websocket,
+                            pipe,
+                            clip,
+                            asked=bool(conversation.pending_actions),
+                            long=long,
                         )
                     )
                     checks.add(check)
@@ -428,6 +435,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             worker.cancel()
             _sessions.pop(id(websocket), None)
             _wake_sessions.pop(id(websocket), None)
+            _other_voice.pop(id(websocket), None)
             _conversations.pop(id(websocket), None)
             _clients.pop(id(websocket), None)
             await asyncio.wait({worker, turn} if turn else {worker})
@@ -453,19 +461,24 @@ def _mark_used(websocket: WebSocket, frame: str) -> None:
         _clients[id(websocket)] = client
 
 
-def _barge_clip(frame: str) -> bytes | None:
-    """The audio of a ``barge_check`` frame, or None for any other frame."""
+def _barge_clip(frame: str) -> tuple[bytes, bool] | None:
+    """A ``barge_check`` frame's audio and whether the speech is still going."""
     try:
         payload = json.loads(frame)
         if payload["type"] != "barge_check":
             return None
-        return base64.b64decode(payload["pcm"])
+        return base64.b64decode(payload["pcm"]), bool(payload.get("long"))
     except (ValueError, KeyError, TypeError):
         return None  # the worker reports malformed frames
 
 
 async def _judge_barge_in(
-    websocket: WebSocket, pipe: VoicePipeline, clip: bytes, *, asked: bool = False
+    websocket: WebSocket,
+    pipe: VoicePipeline,
+    clip: bytes,
+    *,
+    asked: bool = False,
+    long: bool = False,
 ) -> None:
     """Tell the client whether what was said over Casper should stop it."""
 
@@ -474,14 +487,35 @@ async def _judge_barge_in(
         return str(pipe.stt.transcribe(clip, final=True).text)
 
     try:
-        text = await asyncio.to_thread(hear)
-        # "Yes" is a mm-hmm over a story, and an answer over "shall I?".
-        stop = not is_backchannel(text) or (asked and chain.answers(text))
+        other = await asyncio.to_thread(voice_match.someone_else, clip)
+        # A scrap too short to judge, just after another voice, is still theirs.
+        key, now = id(websocket), time.monotonic()
+        if other is None:
+            other = not long and now - _other_voice.get(key, float("-inf")) < float(
+                get_setting("voice_match", "same_speaker_s", default=3)
+            )
+        elif other:
+            _other_voice[key] = now
+        else:
+            _other_voice.pop(key, None)
+        # Long speech is never a "mm-hmm": only whose voice it is matters.
+        text = await asyncio.to_thread(hear) if other or not long else ""
+        if other:
+            stop = _is_stop_word(text)
+        else:
+            # "Yes" is a mm-hmm over a story, and an answer over "shall I?".
+            stop = long or not is_backchannel(text) or (asked and chain.answers(text))
         logger.info("Heard over the reply: %r (%s)", text[:60], "stop" if stop else "carry on")
     except Exception:
         logger.exception("Could not check a barge-in; stopping the reply")
         stop = True
     await _send(websocket, {"type": "barge_verdict", "interrupt": stop})
+
+
+def _is_stop_word(text: str) -> bool:
+    """Words that stop a reply whoever says them, in case the voice match is wrong."""
+    words = get_setting("voice_match", "always_stop", default=[]) or []
+    return bool(set(re.findall(r"[a-z]+", text.lower())) & {str(w) for w in words})
 
 
 def _is_farewell(text: str) -> bool:

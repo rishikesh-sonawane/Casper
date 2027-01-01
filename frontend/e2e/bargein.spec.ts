@@ -29,6 +29,7 @@ test('speaking over audio still playing after the reply was sent interrupts it, 
         ws.send(JSON.stringify({ type: 'status', state: 'idle' }))
         stage = 'reply sent'
       }
+      if (frame.type === 'barge_check') ws.send(JSON.stringify({ type: 'barge_verdict', interrupt: true }))
       if (frame.type === 'interrupt' && stage === 'reply sent') {
         stage = 'interrupted'
         ws.send(JSON.stringify({ type: 'agent_text', text: 'STALE SENTENCE.' }))

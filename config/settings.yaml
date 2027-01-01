@@ -209,6 +209,16 @@ stt:
   spellings:
     Casper: [caspar, kasper, caspa, hespa, casp]
 
+# Only your voice talks over Casper. Off until scripts/enroll_voice.py has run.
+voice_match:
+  model: models/speaker/wespeaker_en_voxceleb_resnet34_LM.onnx
+  profile: data/voice_profile.npy
+  # Measured 2027-01-01: your voice 0.43 and up from 1 s, others 0.22 and under.
+  threshold: 0.3
+  min_speech_s: 0.7   # less than this cannot be told apart, so it is not judged
+  always_stop: [stop, wait, casper]
+  same_speaker_s: 3   # a scrap this soon after another voice is counted as theirs
+
 audio:
   sample_rate: 16000
   channels: 1

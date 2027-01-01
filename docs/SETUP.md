@@ -14,6 +14,10 @@ the backend, and Open WebUI each run as local processes.
 
 ---
 
+## Your voice (optional)
+
+Put `wespeaker_en_voxceleb_resnet34_LM.onnx` (from the sherpa-onnx `speaker-recongition-models` release) in `models/speaker/`, then run `.venv-tts/bin/python scripts/enroll_voice.py recording.wav` with 30 s of your speech. The backup transcriber needs the `Systran/faster-whisper-base` weights in the Hugging Face cache.
+
 ## 1. System prerequisites
 
 > **Plain English:** This installs the *basic building blocks* your Mac needs to
