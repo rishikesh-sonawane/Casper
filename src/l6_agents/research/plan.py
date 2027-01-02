@@ -364,7 +364,11 @@ def number_sections(sections: Iterable[Section]) -> list[ResearchSource]:
 
 def assemble(query: str, sections: list[Section], table: list[ResearchSource]) -> str:
     """The report as Markdown: one section per sub-question, then the sources."""
-    lines = [f"# {query.strip().rstrip('.')}", ""]
+    # The request word is not part of the title; the query itself stays as asked.
+    title = re.sub(
+        r"^(?:please\s+)?research(?:\s+(?:about|on))?\s+", "", query.strip(), flags=re.IGNORECASE
+    )
+    lines = [f"# {title.rstrip('.')}", ""]
     for section in sections:
         lines.append(f"## {section.question}")
         lines.append("")

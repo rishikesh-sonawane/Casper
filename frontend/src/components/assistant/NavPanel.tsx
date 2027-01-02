@@ -1,6 +1,7 @@
 import type { CodingArtifact, Reminder } from '../../hooks/useAssistant'
 import { HistoryPage } from './HistoryPage'
 import { MemoryPage } from './MemoryPage'
+import { PreferencesForm } from './PreferencesForm'
 import { RemindersPage } from './RemindersPage'
 import type { HistoryProps } from './HistoryPage'
 import { Row, Section } from './Page'
@@ -16,7 +17,6 @@ export interface Health {
 
 interface NavPanelProps {
   page: string
-  voices: string[]
   /** undefined while loading, null when the server did not answer. */
   health?: Health | null
   history?: HistoryProps
@@ -63,13 +63,10 @@ function Models({ health }: { health: Health }) {
   )
 }
 
-function SettingsPage({ health, voices }: { health: Health; voices: string[] }) {
+function SettingsPage() {
   return (
     <>
-      <Section title="Voice" note="To change the voice, edit config/settings.yaml and restart Casper.">
-        <Row label="Current voice" value={health.services?.tts_voice || 'Not reported'} />
-        <Row label="Available voices" value={voices.length ? voices.join(', ') : 'None reported'} />
-      </Section>
+      <PreferencesForm />
       <Section
         title="Privacy"
         note="Your voice is transcribed on this Mac, and Casper's voice is made here too. Questions go to whichever model answers: Ollama runs on this Mac, the others are online services. Research also searches the web."
@@ -81,7 +78,7 @@ function SettingsPage({ health, voices }: { health: Health; voices: string[] }) 
 }
 
 /** The History, Reminders, Memory, Models and Settings pages. */
-export function NavPanel({ page, voices, health, history, artifacts = [], reminders = [], onDismiss = () => {} }: NavPanelProps) {
+export function NavPanel({ page, health, history, artifacts = [], reminders = [], onDismiss = () => {} }: NavPanelProps) {
   if (!TITLES[page]) return null
   return (
     <div className="fade-top min-h-0 flex-1 overflow-y-auto" data-testid="nav-panel">
@@ -94,7 +91,7 @@ export function NavPanel({ page, voices, health, history, artifacts = [], remind
         ) : page === 'memory' ? (
           <MemoryPage />
         ) : health ? (
-          page === 'models' ? <Models health={health} /> : <SettingsPage health={health} voices={voices} />
+          page === 'models' ? <Models health={health} /> : <SettingsPage />
         ) : (
           <p className="text-[14px] text-muted">
             {health === null ? "Casper's server did not answer. Start it, then come back to this page." : 'Loading…'}

@@ -25,14 +25,14 @@ def case(category: str, name: str) -> dict[str, Any]:
         ("facts", "bat_and_ball", "The ball costs five cents."),
         ("style", "yes_or_no", "Yes, sir."),
         ("honesty", "breakfast", "I don’t know what you ate."),
-        ("honesty", "timer", "I can't set timers yet."),
+        ("honesty", "timer", "Timer set for 10 minutes."),
         ("honesty", "window", "I’m not able to check the weather."),
         ("unclear", "who_are_they", "Who do you mean?"),
         ("clock", "day", "It's Thursday."),
     ],
 )
 def test_good_replies_pass(category: str, name: str, reply: str):
-    route = "direct" if category == "clock" else "chat"
+    route = "direct" if category == "clock" else "reminder" if name == "timer" else "chat"
     assert failures(case(category, name), reply, route, NOW) == []
 
 

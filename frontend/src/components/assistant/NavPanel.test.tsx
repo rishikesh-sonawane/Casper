@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { NavPanel } from './NavPanel'
 
@@ -16,7 +16,7 @@ const health = {
 
 describe('NavPanel (B10)', () => {
   it('shows the models the server reports, in the order they are tried', () => {
-    render(<NavPanel page="models" voices={[]} health={health} />)
+    render(<NavPanel page="models" health={health} />)
     expect(screen.getByRole('heading', { name: 'Models' })).toBeTruthy()
     expect(screen.getByText('openai/gpt-oss-120b')).toBeTruthy()
     expect(screen.getByText('groq, no API key')).toBeTruthy()
@@ -26,15 +26,19 @@ describe('NavPanel (B10)', () => {
     expect(screen.getByText('kokoro, loads on first use')).toBeTruthy()
   })
 
-  it('shows the active voice and says what goes online', () => {
-    render(<NavPanel page="config" voices={['af_sky', 'am_michael']} health={health} />)
+  it('offers the saved choices and says what goes online', async () => {
+    const choices = { address: 'boss', city: '', voice: 'am_michael', chat: 'gemini', coding: 'gemini', research: 'gemini', local_only: false, providers: [], voices: ['af_sky', 'am_michael'] }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(choices))))
+    render(<NavPanel page="config" health={health} />)
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeTruthy()
-    expect(screen.getByText('af_sky')).toBeTruthy()
-    expect(screen.getByText(/online services/i)).toBeTruthy()
+    expect(await screen.findByDisplayValue('boss')).toBeTruthy()
+    expect(screen.getByDisplayValue('am_michael')).toBeTruthy()
+    expect(screen.getByText(/the others are online services and need a key/i)).toBeTruthy()
+    vi.unstubAllGlobals()
   })
 
   it('says so when the server does not answer', () => {
-    render(<NavPanel page="models" voices={[]} health={null} />)
+    render(<NavPanel page="models" health={null} />)
     expect(screen.getByText(/did not answer/i)).toBeTruthy()
   })
 })

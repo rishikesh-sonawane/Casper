@@ -47,7 +47,7 @@ from src.l6_agents.coding_agent.artifacts import get_artifact_store
 from src.l6_agents.research import searxng_service
 from src.l7_memory.user_profile import read_user_name
 from src.l8_output.tts_engine import sanitize_for_speech
-from src.shared import progress
+from src.shared import preferences, progress
 from src.shared.data_structures import MessageType
 from src.shared.error_codes import ErrorCodes
 from src.shared.logging_config import get_logger
@@ -129,6 +129,20 @@ def _own_page_only(request: Request) -> None:
     host = request.headers.get("host")
     if not (_host_allowed(host) and _origin_allowed(request.headers.get("origin"), host)):
         raise HTTPException(status_code=403, detail="not allowed from this page")
+
+
+_LINE = r"^[^{}\x00-\x1f]*$"  # one plain line; braces would be read as placeholders
+_PROVIDER = f"^({'|'.join(preferences.PROVIDERS)})$"
+
+
+class _Preferences(BaseModel):
+    address: str = Field(max_length=40, pattern=_LINE)
+    city: str = Field(max_length=80, pattern=_LINE)
+    voice: str = Field(max_length=40, pattern=_LINE)
+    chat: str = Field(pattern=_PROVIDER)
+    coding: str = Field(pattern=_PROVIDER)
+    research: str = Field(pattern=_PROVIDER)
+    local_only: bool
 
 
 class _Fact(BaseModel):
@@ -345,6 +359,15 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
     @app.get("/briefing", dependencies=[Depends(_own_page_only)])
     async def today() -> dict[str, Any]:
         return await asyncio.to_thread(briefing.briefing)
+
+    @app.get("/settings", dependencies=[Depends(_own_page_only)])
+    async def choices() -> dict[str, Any]:
+        return await asyncio.to_thread(preferences.read)
+
+    @app.put("/settings", dependencies=[Depends(_own_page_only)])
+    async def save_choices(chosen: _Preferences) -> dict[str, Any]:
+        await asyncio.to_thread(preferences.save, chosen.model_dump())
+        return await asyncio.to_thread(preferences.read)
 
     @app.get("/memory", dependencies=[Depends(_own_page_only)])
     async def memory_facts() -> dict[str, object]:

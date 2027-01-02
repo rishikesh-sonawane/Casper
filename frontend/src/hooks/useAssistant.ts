@@ -15,6 +15,7 @@ import { playEarcon } from '../audio/earcons'
 import { feedVrmAudio } from '../avatar/vrmLayer'
 import { conversationTurns } from '../history/sessions'
 import type { SavedMessage } from '../history/sessions'
+import { PCM_WORKLET } from '../audio/pcmWorklet'
 
 export interface CodingArtifact {
   name: string
@@ -582,38 +583,6 @@ export function useAssistant() {
     else socket.send(JSON.stringify({ type: 'document', name: file.name, data }))
   }, [])
 
-  // Real mic uplink: AudioWorklet captures PCM and streams user_audio chunks.
-  // Accumulate ~100ms of 16kHz audio before posting: the render quantum is
-  // only 128 samples (~375 posts/sec if forwarded directly), which floods
-  // the socket and makes STT inference per-chunk extremely slow.
-  const WORKLET_SOURCE = `
-class PCMProcessor extends AudioWorkletProcessor {
-  constructor() {
-    super()
-    this.buffer = new Int16Array(1600) // 100ms @ 16kHz
-    this.filled = 0
-  }
-  process(inputs) {
-    const input = inputs[0]
-    if (input && input[0]) {
-      const src = input[0]
-      const step = Math.max(1, Math.round(sampleRate / 16000))
-      for (let i = 0; i < src.length && this.filled < this.buffer.length; i += step) {
-        this.buffer[this.filled++] = Math.max(-32768, Math.min(32767, Math.round(src[i] * 32767)))
-      }
-      if (this.filled === this.buffer.length) {
-        const out = this.buffer
-        this.port.postMessage(out.buffer, [out.buffer])
-        this.buffer = new Int16Array(1600)
-        this.filled = 0
-      }
-    }
-    return true
-  }
-}
-registerProcessor('pcm-processor', PCMProcessor)
-`
-
   const teardownMic = useCallback(() => {
     const nodes = micNodesRef.current
     if (!nodes) return
@@ -652,7 +621,7 @@ registerProcessor('pcm-processor', PCMProcessor)
       }
       teardownMic()
       micStreamRef.current = stream
-      const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'text/javascript' }))
+      const url = URL.createObjectURL(new Blob([PCM_WORKLET], { type: 'text/javascript' }))
       await ctx.audioWorklet.addModule(url)
       URL.revokeObjectURL(url)
       const source = ctx.createMediaStreamSource(stream)

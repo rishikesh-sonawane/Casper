@@ -18,7 +18,6 @@ import type { CodingArtifact } from './hooks/useAssistant'
 
 function App() {
   const [activeNav, setActiveNav] = useState('chat')
-  const [voices, setVoices] = useState<string[]>([])
   const [artifacts, setArtifacts] = useState<CodingArtifact[]>([])
   const [health, setHealth] = useState<Health | null>()
   const [sessions, setSessions] = useState(listSessions)
@@ -47,7 +46,6 @@ function App() {
       void load<{ artifacts?: CodingArtifact[] }>('/artifacts/history', (d) => setArtifacts(d.artifacts ?? []))
     } else {
       void load<Health>('/health', setHealth, () => setHealth(null))
-      void load<{ voices?: string[] }>('/voices', (d) => setVoices(d.voices ?? []))
     }
     return () => { active = false }
   }, [activeNav])
@@ -119,7 +117,7 @@ function App() {
         )}
 
         {activeNav !== 'chat' ? (
-          <NavPanel page={activeNav} voices={voices} health={health} history={history} artifacts={artifacts} reminders={reminders} onDismiss={dismissReminder} />
+          <NavPanel page={activeNav} health={health} history={history} artifacts={artifacts} reminders={reminders} onDismiss={dismissReminder} />
         ) : inConversation ? (
           <ChatStream messages={chatMessages} partial={partialTranscript} onResend={resend} />
         ) : (

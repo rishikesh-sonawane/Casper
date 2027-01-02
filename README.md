@@ -48,7 +48,7 @@ Speech models download on first use. Optional extras (voice matching, the backup
 
 ## Make it yours
 
-Copy `config/settings.local.example.yaml` to `config/settings.local.yaml` and restart. It sets how Casper addresses you (no title by default), your city for weather, the voice, and which model does chat, coding and research. The file is never committed.
+Use the Settings page, or copy `config/settings.local.example.yaml` to `config/settings.local.yaml`; restart after either. It sets how Casper addresses you (no title by default), your city for weather, the voice, and which model does chat, coding and research. The file is never committed.
 
 ## How it works
 

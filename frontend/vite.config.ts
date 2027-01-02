@@ -14,6 +14,7 @@ export default defineConfig({
       '/artifacts': { target: 'http://127.0.0.1:8000' },
       '/memory': { target: 'http://127.0.0.1:8000' },
       '/briefing': { target: 'http://127.0.0.1:8000' },
+      '/settings': { target: 'http://127.0.0.1:8000' },
     },
   },
   test: {

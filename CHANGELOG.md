@@ -4,6 +4,13 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- **Settings page (2027-01-02)**: how Casper addresses you, your city, the voice, and who answers chat, code and research, including local models only. Saved to `config/settings.local.yaml`; restart to apply.
+
+### Fixed
+- **Found by a live test of every feature (2027-01-02)**: chat now finds a fact edited on the Memory page; "keep me posted" is not run as a research follow-up; research titles drop the word "research"; a sentence before the model's `FACT:` line no longer makes the raw request be stored; the Settings voice list showed one voice twice.
+- **Misheard speech at some mic rates (2027-01-02)**: the page kept every Nth sample, which sped speech up at 44.1 or 24 kHz (Bluetooth headsets). It is now resampled properly.
+
 ### Changed
 - **Your choices live in your own file (2027-01-02)**: `config/settings.local.yaml` overrides the shared settings. The shared defaults no longer call you "sir" or assume a city; a city alone is enough for weather.
 

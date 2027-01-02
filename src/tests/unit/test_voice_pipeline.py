@@ -353,6 +353,12 @@ def test_retrieve_context_includes_recent_daily_summaries(monkeypatch, tmp_path)
         def named_notes(self, text, limit=2):
             return []
 
+        def fact_bullets(self, limit=20):
+            return []
+
+        def fact_lines(self, query, limit=4):
+            return []
+
         def list_notes(self):
             folder = Path(tmp_path) / "vault"
             folder.mkdir(exist_ok=True)

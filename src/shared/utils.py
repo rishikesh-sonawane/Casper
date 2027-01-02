@@ -73,11 +73,15 @@ def settings() -> dict[str, Any]:
     """config/settings.yaml with the user's settings.local.yaml on top (cached)."""
     global _SETTINGS
     if _SETTINGS is None:
-        _SETTINGS = load_yaml(project_path("config", "settings.yaml"))
-        local = local_settings_path()
-        if local.exists():
-            _SETTINGS = _merge(_SETTINGS, load_yaml(local) or {})
+        _SETTINGS = load_settings()
     return _SETTINGS
+
+
+def load_settings() -> dict[str, Any]:
+    """Both files read afresh: what the next start will use."""
+    merged = load_yaml(project_path("config", "settings.yaml"))
+    local = local_settings_path()
+    return _merge(merged, load_yaml(local) or {}) if local.exists() else merged
 
 
 def get_setting(*keys: str, default: Any = None) -> Any:

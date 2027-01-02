@@ -33,7 +33,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Last full checks**: 2027-01-01: 21:36 pytest (unit + integration), ruff and mypy passed on the latest code; 31 frontend tests, the build and 35 browser tests passed at 20:46 (no frontend change since).
 
-**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is still switched off**. Its Python job had four WebSocket tests fail and then hung; the likely cause is that integration tests load real speech models. The unit-only job is not yet proven on GitHub. It now runs unit tests only, with a 20 minute limit. Turn it on with `gh workflow enable tests.yml` (needs the user's yes).
+**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is back on** (2027-01-02, left to Claude's judgement by the user): unit tests only, 20 minute limit; integration tests load real speech models and run on the Mac.
 
 **Memory use**: the server alone is 3.7 GB, peak 4.2 GB (`footprint -p`, Qwen3 loaded), without browser, Docker or Ollama.
 
@@ -58,9 +58,22 @@ The user asked to be told to post once all of these are true, and not before.
 
 ## Next steps
 
-**Order (user, 2027-01-02)**: the voice recording comes last, when the user says they are ready. Do not ask for it before then. Personal choices now live in `config/settings.local.yaml` (git-ignored). A Settings page in the app is proposed, not yet approved.
+**Full live test (2027-01-02 afternoon, isolated copy, stand-in `osascript`)**: quality 44/48 on `gpt-oss-20b`; every feature driven on Google; the real page driven in Chrome with the user's recording as the microphone. Still open:
+- "Hey Casper, <question>" in one breath loses the question (wait for the chime). The README says "Say Hey Casper, ask".
+- "Hey Casper" said over the opening greeting was missed once.
+- "What is my X called?" is answered only from stored memory, not from earlier turns of the chat.
+- Groq `gpt-oss-20b` failed the one coding case ("Tool choice is none, but model called a tool").
+- Research sections often open mid-thought ("Additionally, the mission…"); uncited first sentences may be getting dropped.
+- Local research would load `deepseek-r1:14b` (9 GB); not tried.
+- Not tested: live human voice, distance, real speakers, menu bar app, real Notes, calendar and app permissions.
 
-**Incident (2027-01-02 13:43)**: a new test fixture undid storage isolation for two test runs, which wrote test entries into the real vault. Fixed and verified by checksums. A copy of the vault as the tests left it is in `~/Code/Psnl-Projects/casper-vault-copy-2027-01-02-after-tests`. Cleanup waits for the user's yes: two "My cat is Miso." lines in `Casper Memory.md`, `Family.md` (created by the test), their entries in `data/.obsidian_vault.fact-notes.json`, and a "history bicycle" research thread, which may have pushed one old thread out (limit 6). The two canvases hold no test entries. No sign of a lost note was found, but it is not ruled out: check Obsidian's File recovery before cleaning up.
+**Recording (2027-01-02 14:15, `data/wake_samples/raw/2027-01-02-script.m4a`)**: Moonshine transcribed it almost perfectly from the file, no words invented in silence, so the transcriber is not the main cause. A real browser downsampling bug is fixed (speech sped up at 44.1 or 24 kHz, e.g. Bluetooth headsets); it is NOT shown to be the cause, since this Mac's mic runs at 48 kHz. Ask whether a headset was used on 2027-01-01, and retest live. Commands about 2 s apart were merged into one turn (Smart Turn waits 3 s). A voice profile from today scored 0.80-0.82 on unseen lines, computer voices 0.19 or less, but the 1 January recording scored 0.44 and a short piece of it 0.30 (limit 0.3): do not enrol until tried through the browser mic.
+
+**Google check (2027-01-02 afternoon)**: "keep me posted" no longer promises to watch; research returned cited sections; with "sir" set, 3 of 3 chat replies used it.
+
+**Order (user, 2027-01-02)**: the voice recording comes last, when the user says they are ready. Do not ask for it before then. Personal choices now live in `config/settings.local.yaml` (git-ignored). The Settings page is built and committed. The test entries in the vault were removed on 2027-01-02.
+
+**Incident (2027-01-02 13:43)**: a new test fixture undid storage isolation for two test runs, which wrote test entries into the real vault. Fixed and verified by checksums. A copy of the vault as the tests left it is in `~/Code/Psnl-Projects/casper-vault-copy-2027-01-02-after-tests`. Removed on the user's yes: two "My cat is Miso." lines in `Casper Memory.md`, `Family.md` (created by the test), their entries in `data/.obsidian_vault.fact-notes.json`, and a "history bicycle" research thread, which may have pushed one old thread out (limit 6). The two canvases hold no test entries. No sign of a lost note was found, but it is not ruled out: Obsidian's File recovery can still be checked.
 
 **Start here (2027-01-02):** the user ran a live voice test at 21:13–21:26 and wants it improved. Reminders, false promises and the research topic are fixed (`140ee29`). Still open, in order:
 

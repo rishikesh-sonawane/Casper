@@ -526,6 +526,17 @@ class TestMemoryEndpoints:
         pipeline = VoicePipeline(processor=_echo_processor, tts=_FakeTTS())
         return TestClient(create_app(pipeline=pipeline), base_url="http://localhost:8000")
 
+    def test_settings_are_guarded_and_checked(self):
+        client = self._own_client()
+        assert client.get("/settings", headers={"host": "evil.example"}).status_code == 403
+        chosen = client.get("/settings").json()
+        del chosen["providers"]
+        assert client.put("/settings", json={**chosen, "address": "{x}"}).status_code == 422
+        assert client.put("/settings", json={**chosen, "chat": "nobody"}).status_code == 422
+        assert (
+            client.put("/settings", json={**chosen, "address": "boss"}).json()["address"] == "boss"
+        )
+
     def test_the_calendar_is_not_shown_to_other_sites(self):
         client = self._own_client()
         assert client.get("/briefing", headers={"host": "evil.example"}).status_code == 403

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -84,6 +85,12 @@ def _retrieve_context(text: str, *, include_recent: bool = True) -> str:
         vault = VaultMemory()
         explicit = vault.named_notes(text)
         notes = list(vault.search_text(text))
+        # A short question about a fact just edited on the Memory page can fail
+        # the meaning gate. Only saved facts are matched by word: other notes
+        # must not go to a model for sharing one word with the question.
+        saved = {f"{note}: {fact}" for note, fact in vault.fact_bullets(limit=sys.maxsize)}
+        matched = [line for line in vault.fact_lines(text, limit=sys.maxsize) if line in saved]
+        notes += matched[:4]
         daily = [p for p in vault.list_notes() if len(p.stem) == 10 and p.stem[4] == "-"]
         for note in sorted(daily, reverse=True)[:3]:
             try:
@@ -228,7 +235,8 @@ def _extract_store_target(text: str) -> tuple[str | None, str | None]:
     except Exception as exc:  # noqa: BLE001
         logger.debug("Store-target extraction unavailable: %s", exc)
         return text, None
-    reply = re.sub(r"^\[[a-z]+\]\s*", "", reply)
+    # The model sometimes talks before or after the FACT line; keep that line.
+    reply = reply[max(reply.upper().find("FACT:"), 0) :].split("\n", 1)[0]
     fact: str | None = text
     note: str | None = None
     for part in reply.split("|"):
