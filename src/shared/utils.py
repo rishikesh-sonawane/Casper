@@ -53,11 +53,30 @@ def system_prompts() -> dict[str, Any]:
 _SETTINGS: dict[str, Any] | None = None
 
 
+def _merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
+    """``over`` on top of ``base``: sections merge, values and lists replace."""
+    merged = dict(base)
+    for key, value in over.items():
+        if value is None:
+            continue  # a key left blank keeps the default
+        both = isinstance(value, dict) and isinstance(merged.get(key), dict)
+        merged[key] = _merge(merged[key], value) if both else value
+    return merged
+
+
+def local_settings_path() -> Path:
+    """The user's own choices; git-ignored."""
+    return project_path("config", "settings.local.yaml")
+
+
 def settings() -> dict[str, Any]:
-    """Load config/settings.yaml once (cached)."""
+    """config/settings.yaml with the user's settings.local.yaml on top (cached)."""
     global _SETTINGS
     if _SETTINGS is None:
         _SETTINGS = load_yaml(project_path("config", "settings.yaml"))
+        local = local_settings_path()
+        if local.exists():
+            _SETTINGS = _merge(_SETTINGS, load_yaml(local) or {})
     return _SETTINGS
 
 
@@ -78,7 +97,9 @@ def get_system_prompt(*keys: str, default: str = "") -> str:
         node = node.get(key) if isinstance(node, dict) else None
         if node is None:
             return default
-    return str(node)
+    # "{address}" in a fixed line becomes ", sir" (or whatever the user chose), or nothing.
+    style = str(get_setting("ui", "address_style", default="") or "").strip()
+    return str(node).replace("{address}", f", {style}" if style else "")
 
 
 def apply_persona_address(prompt: str) -> str:

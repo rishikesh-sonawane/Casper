@@ -111,8 +111,14 @@ def _forecast(latitude: Any, longitude: Any) -> dict[str, Any]:
     )
 
 
-def _home() -> dict[str, Any]:
-    return {key: get_setting("briefing", key) for key in ("city", "latitude", "longitude")}
+def _home() -> dict[str, Any] | None:
+    """The user's place: as configured, looked up by city, or None when neither is set."""
+    city = str(get_setting("briefing", "city", default="") or "").strip()
+    latitude = get_setting("briefing", "latitude")
+    longitude = get_setting("briefing", "longitude")
+    if latitude is not None and longitude is not None:
+        return {"city": city, "latitude": latitude, "longitude": longitude}
+    return _cached(f"place:{city.casefold()}", 3600, lambda: _place(city)) if city else None
 
 
 def _place(name: str) -> dict[str, Any] | None:
@@ -127,8 +133,10 @@ def _place(name: str) -> dict[str, Any] | None:
     }
 
 
-def _weather() -> dict[str, Any]:
+def _weather() -> dict[str, Any] | None:
     home = _home()
+    if not home:
+        return None
     data = _forecast(home["latitude"], home["longitude"])
     return {
         "city": str(home["city"] or ""),
@@ -153,7 +161,10 @@ def weather_for(name: str) -> str:
         return ""
     name = name.strip()
     home = _home()
-    if name and name.casefold() != str(home["city"]).casefold():
+    mine = str(get_setting("briefing", "city", default="") or "")
+    if not name and not home:
+        return "NO CITY IS SET, so there is no weather to give: ask which city they mean."
+    if name and name.casefold() != mine.casefold():
         place = _cached(f"place:{name.casefold()}", 3600, lambda: _place(name))
     else:
         place = home

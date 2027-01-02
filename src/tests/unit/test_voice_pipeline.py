@@ -262,6 +262,7 @@ class TestVoicePipeline:
                 return b"\x01" * 200
 
         pipe = VoicePipeline(tts=FakeTTS())
+        pipe._models_loaded = True  # the real transcriber would be downloaded
         pcm = await pipe.synthesize_async("hi")
         assert pcm == b"\x01" * 200
 

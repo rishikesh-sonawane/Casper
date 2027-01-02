@@ -19,7 +19,7 @@ It is a personal project and still a work in progress.
 
 Speech recognition, speech synthesis, your stored memory and code execution run locally.
 
-**It is not fully offline.** Replies normally come from Google's free tier, then Groq's, then a local Ollama model. What you say, as text, and any memory or file content needed for the answer is sent to whichever cloud model replies. Weather and web research also go online. To keep the model local, set every `provider` under `llm` in `config/settings.yaml` to `ollama` and `llm.fallback_chain` to `[ollama]`; replies are then much slower and weaker.
+**It is not fully offline.** Replies normally come from Google's free tier, then Groq's, then a local Ollama model. What you say, as text, and any memory or file content needed for the answer is sent to whichever cloud model replies. Weather and web research also go online. To keep the model local, set every `provider` under `llm` to `ollama` and `llm.fallback_chain` to `[ollama]` in `config/settings.local.yaml`; replies are then much slower and weaker.
 
 ## Where it stands
 
@@ -44,7 +44,11 @@ make setup
 make run                    # then open http://localhost:8000
 ```
 
-Set your city for weather under `briefing` in `config/settings.yaml`. Speech models download on first use. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
+Speech models download on first use. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
+
+## Make it yours
+
+Copy `config/settings.local.example.yaml` to `config/settings.local.yaml` and restart. It sets how Casper addresses you (no title by default), your city for weather, the voice, and which model does chat, coding and research. The file is never committed.
 
 ## How it works
 

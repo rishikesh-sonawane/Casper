@@ -33,7 +33,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Last full checks**: 2027-01-01: 21:36 pytest (unit + integration), ruff and mypy passed on the latest code; 31 frontend tests, the build and 35 browser tests passed at 20:46 (no frontend change since).
 
-**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Integration tests all pass, but the process sometimes crashes on exit (code 134), also without these changes; not fixed. Docker Build passes. The web page jobs pass. **The Tests workflow is switched off** (2027-01-01, the user's choice): its Python job appeared to hang on macOS (one earlier run also failed on a PyPI 403). Turn it back on with `gh workflow enable tests.yml`, then read the log. Until then run the checks locally.
+**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is still switched off**. Its Python job had four WebSocket tests fail and then hung; the likely cause is that integration tests load real speech models. The unit-only job is not yet proven on GitHub. It now runs unit tests only, with a 20 minute limit. Turn it on with `gh workflow enable tests.yml` (needs the user's yes).
 
 **Memory use**: the server alone is 3.7 GB, peak 4.2 GB (`footprint -p`, Qwen3 loaded), without browser, Docker or Ollama.
 
@@ -52,17 +52,21 @@ The user asked to be told to post once all of these are true, and not before.
 - [x] ruff, mypy, black and the unit tests pass locally (2027-01-02)
 - [x] README rewritten (2027-01-02)
 - [x] Committed and pushed (2027-01-02, `89963d1`); the user will filter what stays public later
-- [ ] Code Quality passes on GitHub (second fix waiting to be committed)
+- [x] Code Quality passes on GitHub (2027-01-02, `24a524f`)
 - [ ] The README's setup steps work on a fresh clone
 - [ ] The user has recorded a 60-90 s demo video
 
 ## Next steps
 
+**Order (user, 2027-01-02)**: the voice recording comes last, when the user says they are ready. Do not ask for it before then. Personal choices now live in `config/settings.local.yaml` (git-ignored). A Settings page in the app is proposed, not yet approved.
+
+**Incident (2027-01-02 13:43)**: a new test fixture undid storage isolation for two test runs, which wrote test entries into the real vault. Fixed and verified by checksums. A copy of the vault as the tests left it is in `~/Code/Psnl-Projects/casper-vault-copy-2027-01-02-after-tests`. Cleanup waits for the user's yes: two "My cat is Miso." lines in `Casper Memory.md`, `Family.md` (created by the test), their entries in `data/.obsidian_vault.fact-notes.json`, and a "history bicycle" research thread, which may have pushed one old thread out (limit 6). The two canvases hold no test entries. No sign of a lost note was found, but it is not ruled out: check Obsidian's File recovery before cleaning up.
+
 **Start here (2027-01-02):** the user ran a live voice test at 21:13–21:26 and wants it improved. Reminders, false promises and the research topic are fixed (`140ee29`). Still open, in order:
 
 1. **Mishearing** ("Another space bag", "that's a person", and "He's got plans for the spirit of God" that the user never said). Audio is not saved, so the cause is unknown; no "Wake phrase heard" in the log suggests the mic was in open mode, so nearby sound became a turn. Do **not** tune on `say` voices. Once the user's recording exists: compare Moonshine (with the 0.8 s tail) and Whisper base on it, and show the numbers before changing anything (Whisper's role was the user's choice: only when nothing is heard). Enrol the voice from the same recording, then offer to drop open-mic turns that are clearly not the user.
 2. **Confirm the fixes with a model**: repeat the transcript's research and "keep me posted" requests once Google has quota (about 14:00 IST).
-3. **Smaller things seen in that test**: every reply says "sir" and ends in a question; research on the local model takes 4 minutes (a quick path when only Ollama is left would help).
+3. **Smaller things seen in that test**: every reply said "sir" and ended in a question (2027-01-02: not reproduced on Groq `gpt-oss-20b`, 1 and 2 of 12 replies, so the prompt is unchanged; check it on the model that showed it); research on the local model takes 4 minutes (a quick path when only Ollama is left would help).
 
 Then the roadmap: 1.3 (speculative reply start is the untried idea), 1.5 (real-room try), 1.9 (a day of real use, across the room), then section 2 starting at 2.2. Section 1's other rows and 5.1 are done.
 

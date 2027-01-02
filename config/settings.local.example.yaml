@@ -1,0 +1,26 @@
+# Your own settings. Copy to config/settings.local.yaml (never committed), keep only the
+# lines you want to change, and restart Casper. Everything else comes from settings.yaml.
+
+ui:
+  address_style: ""        # how Casper addresses you: "sir", "ma'am", "boss" or ""
+
+briefing:
+  city: ""                 # for weather, for example "Pune"
+
+audio:
+  qwen3:
+    voice: Aiden           # the voice; also selectable in the app
+
+# Fully local: every provider below "ollama" AND fallback_chain [ollama], or text can still go online.
+llm:
+  provider: gemini         # answers first: gemini, groq, openai or ollama
+  fallback_chain: [gemini, groq, ollama]
+  gemini:
+    model: gemini-3.1-flash-lite
+  agents:                  # models for particular jobs
+    coding:
+      provider: gemini
+      model: gemini-3.1-flash-lite
+    research:
+      provider: gemini
+      model: gemini-3.1-flash-lite

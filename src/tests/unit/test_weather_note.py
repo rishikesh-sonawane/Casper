@@ -3,6 +3,7 @@
 import pytest
 
 from src.l5_orchestration import briefing
+from src.shared.utils import settings
 
 DATA = {
     "current": {"temperature_2m": 31.4, "weather_code": 0},
@@ -26,6 +27,11 @@ def asked(monkeypatch):
         return {"city": name, "latitude": 1, "longitude": 2}
 
     monkeypatch.setattr(briefing, "_place", place)
+    monkeypatch.setitem(
+        settings(),
+        "briefing",
+        {"enabled": True, "city": "Silvassa", "latitude": 20, "longitude": 73},
+    )
     return places
 
 
@@ -48,3 +54,16 @@ def test_the_named_place_or_home(asked, said, place):
 def test_other_questions_get_nothing(asked):
     assert briefing.weather_note("what is the capital of France?") == ""
     assert briefing.weather_note("I have a cold") == ""
+
+
+def test_no_city_set(asked, monkeypatch):
+    monkeypatch.setitem(settings(), "briefing", {"enabled": True, "city": ""})
+    assert "ask which city" in briefing.weather_note("what's the weather today?")
+    assert briefing._weather() is None
+    assert "Now: 31" in briefing.weather_note("will it rain in Pune?")
+
+
+def test_city_alone_is_looked_up(asked, monkeypatch):
+    monkeypatch.setitem(settings(), "briefing", {"enabled": True, "city": "Goa"})
+    assert "LIVE WEATHER for Goa" in briefing.weather_note("what's the weather today?")
+    assert asked == ["Goa"]

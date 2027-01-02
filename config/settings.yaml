@@ -55,7 +55,7 @@ ui:
   fallback_name: "there"
   # How Casper addresses the user (Jarvis-style). This is a form of address,
   # never the user's name — the trusted name fact in the vault stays authoritative.
-  address_style: "sir"
+  address_style: ""
   greetings:
     # Local-hour buckets (24h, start inclusive / end exclusive). Lines from the
     # matching bucket are combined with `default`, and the previous greeting is
@@ -911,6 +911,7 @@ documents:
 # Opening screen: today's weather (Open-Meteo, coordinates only) and calendar.
 briefing:
   enabled: true
-  city: Silvassa
-  latitude: 20.27
-  longitude: 73.01
+  # Set your city in settings.local.yaml; coordinates are looked up from it if left empty.
+  city: ""
+  latitude: null
+  longitude: null

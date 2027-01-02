@@ -18,6 +18,9 @@ venv/
 env/
 ai_env/
 
+# Your own settings
+config/settings.local.yaml
+
 # Environment variables
 .env
 .env.local

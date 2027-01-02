@@ -120,7 +120,7 @@ def make_clip(case: dict[str, Any], folder: Path) -> np.ndarray:
 def make_copy(folder: Path, provider: str | None, model: str | None) -> tuple[int, str]:
     """Copy the code and config; return the port and the model being tested."""
     for name in ("src", "config"):
-        shutil.copytree(ROOT / name, folder / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / name, folder / name, ignore=shutil.ignore_patterns("__pycache__", "settings.local.yaml"))
     for name in ("models", ".env"):
         if (ROOT / name).exists():
             (folder / name).symlink_to(ROOT / name)

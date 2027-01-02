@@ -5,7 +5,7 @@ The basic install is the [Quick start in the README](../README.md#quick-start). 
 ## Your settings
 
 - **Keys**: `GEMINI_API_KEY` and `GROQ_API_KEY` in `.env`. A key already exported in your shell takes priority over the one in `.env`.
-- **Weather**: set `city`, `latitude` and `longitude` under `briefing` in `config/settings.yaml`.
+- **Everything personal** goes in `config/settings.local.yaml` (copy `config/settings.local.example.yaml`): form of address, city, voice and models. It overrides `config/settings.yaml` and is never committed. With no city, there is no weather card, and Casper only knows the weather for places you name.
 - **Memory**: notes are written to `data/obsidian_vault`. To use an Obsidian vault, make that path a link to it before the first run: `mkdir -p data && ln -s "/path/to/your/vault" data/obsidian_vault`.
 
 ## Local models (Ollama)

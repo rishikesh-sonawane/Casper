@@ -46,15 +46,22 @@ def _no_mac_notifications(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _isolated_storage(tmp_path, monkeypatch):
+def _isolated_storage(tmp_path, tmp_path_factory, monkeypatch):
     """Tests must never write to the user's real vault, ChromaDB or SQLite."""
     from src.l7_memory import vault_memory
     from src.l7_memory.chroma_manager import ChromaManager
-    from src.shared.utils import settings
+    from src.shared import utils
 
-    storage = settings()["storage"]
-    monkeypatch.setitem(storage, "obsidian_vault_path", str(tmp_path / "vault"))
-    monkeypatch.setitem(storage, "sqlite_db_path", str(tmp_path / "casper.db"))
+    # Tests see the shared settings plus these paths, never the developer's settings.local.yaml.
+    # They live in a file, so reloading the settings cannot point a test back at real data.
+    # Its own folder: some tests count what is in tmp_path.
+    local = tmp_path_factory.mktemp("settings") / "settings.local.yaml"
+    local.write_text(
+        f"storage:\n  obsidian_vault_path: '{tmp_path / 'vault'}'\n"
+        f"  sqlite_db_path: '{tmp_path / 'casper.db'}'\n"
+    )
+    monkeypatch.setattr(utils, "local_settings_path", lambda: local)
+    monkeypatch.setattr(utils, "_SETTINGS", None)
     monkeypatch.setattr(ChromaManager.__init__, "__defaults__", (str(tmp_path / "chroma"),))
     monkeypatch.setattr(vault_memory, "_vault_memory", None)
     yield

@@ -31,3 +31,4 @@ models/
 # Secrets & OS
 .env
 .DS_Store
+config/settings.local.yaml

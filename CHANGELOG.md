@@ -4,6 +4,15 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- **Your choices live in your own file (2027-01-02)**: `config/settings.local.yaml` overrides the shared settings. The shared defaults no longer call you "sir" or assume a city; a city alone is enough for weather.
+
+### Fixed
+- **Tests and real data (2027-01-02)**: test storage is set in a file, so reloading settings cannot point a test at the real notes or database.
+
+### Fixed
+- **No usage data to Microsoft, no crash on exit (2027-01-02)**: `onnxruntime` telemetry is switched off (`ORT_DISABLE_TELEMETRY`), which also stops the abort (exit 134) its uploader caused when a process ended.
+
 ### Fixed
 - **Chat page (2027-01-02)**: the spoken "One moment." is no longer written into the reply, and Markdown headings and links show as headings and links.
 
