@@ -167,6 +167,7 @@ class TestVaultTools:
             "fact_bullets",
             lambda self, limit=15: [("Casper Memory", "My passport expires in June 2027.")],
         )
+
         def _remove(self, note, fact):
             removed.append((note, fact))
             return True
@@ -232,7 +233,9 @@ class TestAgentTools:
             def run(self, task):
                 return "here it is"
 
-        monkeypatch.setattr("src.l6_agents.coding_agent.coding_agent.CodingAgent", lambda: FakeAgent())
+        monkeypatch.setattr(
+            "src.l6_agents.coding_agent.coding_agent.CodingAgent", lambda: FakeAgent()
+        )
         result = tools.DEFAULT_TOOLS.call("run_script", task="sort files")
         assert result.output == "here it is"
         assert result.artifact == {"name": "script.py"}

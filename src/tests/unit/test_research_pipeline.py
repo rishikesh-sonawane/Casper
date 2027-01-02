@@ -40,7 +40,9 @@ def _no_network(monkeypatch):
 
 
 def _page(url: str = "https://example.test/tea", title: str = "Tea") -> FetchedPage:
-    return FetchedPage(url=url, final_url=url, status=200, html=ARTICLE_HTML, engine="static", title=title)
+    return FetchedPage(
+        url=url, final_url=url, status=200, html=ARTICLE_HTML, engine="static", title=title
+    )
 
 
 class TestSearch:
@@ -185,7 +187,9 @@ class TestFetch:
         monkeypatch.setattr(
             fetch,
             "fetch_static",
-            lambda url, timeout_s: FetchedPage(url=url, status=200, html=ARTICLE_HTML, engine="static"),
+            lambda url, timeout_s: FetchedPage(
+                url=url, status=200, html=ARTICLE_HTML, engine="static"
+            ),
         )
         monkeypatch.setattr(
             fetch,
@@ -199,12 +203,16 @@ class TestFetch:
         monkeypatch.setattr(
             fetch,
             "fetch_static",
-            lambda url, timeout_s: FetchedPage(url=url, status=200, html="<div id=app></div>", engine="static"),
+            lambda url, timeout_s: FetchedPage(
+                url=url, status=200, html="<div id=app></div>", engine="static"
+            ),
         )
         monkeypatch.setattr(
             fetch,
             "fetch_browser",
-            lambda url, timeout_s: FetchedPage(url=url, status=200, html=ARTICLE_HTML, engine="browser"),
+            lambda url, timeout_s: FetchedPage(
+                url=url, status=200, html=ARTICLE_HTML, engine="browser"
+            ),
         )
         page = fetch.fetch_page("https://e.test/tea")
         assert page.engine == "browser"
@@ -218,7 +226,9 @@ class TestFetch:
         monkeypatch.setattr(
             fetch,
             "fetch_static",
-            lambda url, timeout_s: FetchedPage(url=url, status=200, html="<div id=app></div>", engine="static"),
+            lambda url, timeout_s: FetchedPage(
+                url=url, status=200, html="<div id=app></div>", engine="static"
+            ),
         )
         page = fetch.fetch_page("https://e.test/tea")
         assert page.engine == "static"
@@ -300,7 +310,9 @@ class TestFetch:
 
         monkeypatch.setattr(playwright_api, "sync_playwright", lambda: FakePlaywright())
         threads = [
-            threading.Thread(target=fetch.fetch_browser, args=(f"https://e.test/{n}",), kwargs={"timeout_s": 5})
+            threading.Thread(
+                target=fetch.fetch_browser, args=(f"https://e.test/{n}",), kwargs={"timeout_s": 5}
+            )
             for n in range(3)
         ]
         for thread in threads:
@@ -338,7 +350,9 @@ class TestRerank:
 
     def test_disabled_rerank_keeps_order(self, monkeypatch):
         monkeypatch.setattr(
-            rerank, "_setting", lambda *keys, default=None: False if keys == ("enabled",) else default
+            rerank,
+            "_setting",
+            lambda *keys, default=None: False if keys == ("enabled",) else default,
         )
         passages = self._passages()
         assert rerank.rerank("green tea", passages, top_k=2) == passages[:2]
@@ -420,9 +434,13 @@ class TestAgentWiring:
         from src.l6_agents import research_agent
 
         agent = research_agent.ResearchAgent()
-        monkeypatch.setattr(search, "search", lambda q, **k: [
-            search.SearchHit("Tea", "https://e.test/tea", "snippet " * 20, "searxng", 1.0)
-        ])
+        monkeypatch.setattr(
+            search,
+            "search",
+            lambda q, **k: [
+                search.SearchHit("Tea", "https://e.test/tea", "snippet " * 20, "searxng", 1.0)
+            ],
+        )
         monkeypatch.setattr(fetch, "fetch_pages", lambda urls, timeout_s=None: [_page()])
         monkeypatch.setattr(
             rerank,
@@ -444,9 +462,13 @@ class TestAgentWiring:
         from src.l6_agents import research_agent
 
         agent = research_agent.ResearchAgent()
-        monkeypatch.setattr(search, "search", lambda q, **k: [
-            search.SearchHit("Tea", "https://e.test/tea", "snippet " * 20, "searxng", 1.0)
-        ])
+        monkeypatch.setattr(
+            search,
+            "search",
+            lambda q, **k: [
+                search.SearchHit("Tea", "https://e.test/tea", "snippet " * 20, "searxng", 1.0)
+            ],
+        )
         monkeypatch.setattr(fetch, "fetch_pages", lambda urls, timeout_s=None: [_page()])
         monkeypatch.setattr(rerank, "rerank", lambda query, passages, top_k=None: passages)
         monkeypatch.setattr(agent._llm, "complete", lambda messages: "Tea is lovely all day long.")

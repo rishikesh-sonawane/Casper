@@ -154,6 +154,7 @@ def parse_questions(reply: str, *, limit: int) -> list[str]:
             parsed = []
         if isinstance(parsed, list):
             candidates = [str(item) for item in parsed if isinstance(item, (str, int, float))]
+
     def from_lines(text: str) -> list[str]:
         found: list[str] = []
         for line in text.splitlines():
@@ -435,6 +436,7 @@ def deep_research(
     workers = max(1, int(_setting("concurrency", default=2)))
     pages = int(_setting("max_pages_per_question", default=3))
     with ThreadPoolExecutor(max_workers=workers) as pool:
+
         def collect(section: Section) -> list[Passage]:
             mark = time.monotonic()
             try:
@@ -459,7 +461,12 @@ def deep_research(
     for section in sections:
         if time.monotonic() - started >= limit_s:
             report.truncated = True
-            ran("budget", "stopped before writing the remaining sections", time.monotonic(), "skipped")
+            ran(
+                "budget",
+                "stopped before writing the remaining sections",
+                time.monotonic(),
+                "skipped",
+            )
             logger.info("Deep research budget of %.0fs reached; assembling what is done", limit_s)
             break
         mark = time.monotonic()

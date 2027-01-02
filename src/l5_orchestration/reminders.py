@@ -6,7 +6,6 @@ Rows live in the SQLite database and survive a restart; the web server polls
 """
 
 # Reminders run on the user's own wall clock, so naive local times are intended.
-# ruff: noqa: DTZ005, DTZ006
 from __future__ import annotations
 
 import logging
@@ -49,8 +48,34 @@ CREATE TABLE IF NOT EXISTS reminders (
 )
 """
 
-_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
-_TENS = {w: 10 * i for i, w in enumerate(["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], 2)}
+_ONES = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+_TENS = {
+    w: 10 * i
+    for i, w in enumerate(
+        ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], 2
+    )
+}
 _WORD_NUMBERS = {word: float(value) for value, word in enumerate(_ONES)} | {
     word: float(value) for word, value in _TENS.items()
 }
@@ -66,7 +91,8 @@ _PART = (
 )
 _DURATION = rf"{_PART}(?:(?:\s*,\s*|\s+)(?:and\s+)?{_PART})*"
 _DURATION_RE = re.compile(
-    rf"\b(?:(?P<lead>in|after|for|of)\s+)?(?:about\s+)?(?P<d>{_DURATION})(?P<tail>\s+from\s+now)?\b", re.IGNORECASE
+    rf"\b(?:(?P<lead>in|after|for|of)\s+)?(?:about\s+)?(?P<d>{_DURATION})(?P<tail>\s+from\s+now)?\b",
+    re.IGNORECASE,
 )
 _AMPM = r"(?:\s*(?P<ap>[ap])\.?\s?m\b\.?)"
 _CLOCK_RE = re.compile(
@@ -116,7 +142,10 @@ _CANCEL_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 # "Write a timer app in Python" is a coding request, "review the code at 5" is not.
-_CODE_RE = re.compile(r"\b(?:python|javascript|html|css|react|script|code|program|app|website|function)\b", re.IGNORECASE)
+_CODE_RE = re.compile(
+    r"\b(?:python|javascript|html|css|react|script|code|program|app|website|function)\b",
+    re.IGNORECASE,
+)
 _CODE_REST_RE = re.compile(
     r"^\s*(?:app|function|class|component|library|script|program)\b"
     r"|\b(?:in|using|with)\s+(?:python|javascript|react|html|css)\b"
@@ -128,9 +157,59 @@ _REPEAT_RE = re.compile(
     rf"|{'|'.join(_DAYS)})s?\b|\b(?:daily|weekly|monthly|hourly)(?=\s*(?:at\b|$|[.?!]))",
     re.IGNORECASE,
 )
-_FILLER = frozenset(["a", "an", "all", "any", "both", "every", "my", "the", "that", "this", "to", "for", "about", "at", "called", "named", "of", "set", "please", "other"])
+_FILLER = frozenset(
+    [
+        "a",
+        "an",
+        "all",
+        "any",
+        "both",
+        "every",
+        "my",
+        "the",
+        "that",
+        "this",
+        "to",
+        "for",
+        "about",
+        "at",
+        "called",
+        "named",
+        "of",
+        "set",
+        "please",
+        "other",
+    ]
+)
 _REPLY_FILLER = frozenset(
-    ["a", "about", "an", "and", "at", "casper", "do", "for", "how", "in", "it", "let's", "make", "maybe", "of", "ok", "okay", "on", "please", "say", "sir", "thanks", "the", "uh", "um", "yes"]
+    [
+        "a",
+        "about",
+        "an",
+        "and",
+        "at",
+        "casper",
+        "do",
+        "for",
+        "how",
+        "in",
+        "it",
+        "let's",
+        "make",
+        "maybe",
+        "of",
+        "ok",
+        "okay",
+        "on",
+        "please",
+        "say",
+        "sir",
+        "thanks",
+        "the",
+        "uh",
+        "um",
+        "yes",
+    ]
 )
 
 
@@ -313,8 +392,15 @@ def parse_when(text: str, now: datetime, kind: str = "reply") -> tuple[datetime 
 
 def _label(text: str) -> str:
     cleaned = re.sub(r"\s+", " ", text).strip(" ,.!?;:")
-    cleaned = re.sub(r"^(?:(?:for\s+me|to|for|about|that|called|named|saying|and|i\s+(?:need|have)\s+to)\s+)+", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"(?:\s+|^)(?:at|in|for|on|to|please|and)$", "", cleaned, flags=re.IGNORECASE).strip(" ,")
+    cleaned = re.sub(
+        r"^(?:(?:for\s+me|to|for|about|that|called|named|saying|and|i\s+(?:need|have)\s+to)\s+)+",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"(?:\s+|^)(?:at|in|for|on|to|please|and)$", "", cleaned, flags=re.IGNORECASE
+    ).strip(" ,")
     return cleaned[: int(get_setting("reminders", "max_label_chars", default=160))]
 
 
@@ -336,7 +422,11 @@ def _requested(text: str) -> tuple[str, str] | None:
     mod, rest = match.group("mod"), match.group("rest")
     if _CODE_RE.search(mod) or _CODE_REST_RE.search(rest):
         return None
-    if re.match(r"\s+(?:is|are|was|were|went|did|does|that|not)\b|\s+(?:of|on)\s+(?:what|how|why|who|where|when|our|the)\b", rest, re.IGNORECASE):
+    if re.match(
+        r"\s+(?:is|are|was|were|went|did|does|that|not)\b|\s+(?:of|on)\s+(?:what|how|why|who|where|when|our|the)\b",
+        rest,
+        re.IGNORECASE,
+    ):
         return None
     length = _DURATION_RE.search(mod)
     if not match.group("verb"):
@@ -382,7 +472,11 @@ def is_request(text: str) -> bool:
         if _is_reply(text):
             return True
         session.reminder_waiting = None  # the question was not answered
-    return bool(_LIST_RE.match(text)) or _asks_to_cancel(text) is not None or _requested(text) is not None
+    return (
+        bool(_LIST_RE.match(text))
+        or _asks_to_cancel(text) is not None
+        or _requested(text) is not None
+    )
 
 
 def _asks_to_cancel(text: str) -> re.Match[str] | None:
@@ -415,9 +509,19 @@ def _moment(due: datetime, now: datetime) -> str:
 
 
 def _second_person(text: str) -> str:
-    """"call my mum" is read back as "call your mum"."""
-    swaps = {"i am": "you are", "i'm": "you're", "i was": "you were", "i": "you", "my": "your",
-             "me": "you", "mine": "yours", "myself": "yourself", "i've": "you've", "i'll": "you'll"}
+    """ "call my mum" is read back as "call your mum"."""
+    swaps = {
+        "i am": "you are",
+        "i'm": "you're",
+        "i was": "you were",
+        "i": "you",
+        "my": "your",
+        "me": "you",
+        "mine": "yours",
+        "myself": "yourself",
+        "i've": "you've",
+        "i'll": "you'll",
+    }
     return re.sub(
         r"\b(?:i am|i was|i'm|i've|i'll|i|my|me|mine|myself)\b",
         lambda m: swaps[m.group(0).lower()],
@@ -427,12 +531,14 @@ def _second_person(text: str) -> str:
 
 
 def describe(reminder: Reminder, now: datetime) -> str:
-    """"the pasta timer, 4 minutes left" / "call your mum, tomorrow at 9:00 AM"."""
+    """ "the pasta timer, 4 minutes left" / "call your mum, tomorrow at 9:00 AM"."""
     due = datetime.fromtimestamp(reminder.due_at)
     if reminder.kind == "timer":
         name = f"the {reminder.label} timer" if reminder.label else "a timer"
         return f"{name}, {_length(reminder.due_at - now.timestamp())} left"
-    name = _second_person(reminder.label) or ("an alarm" if reminder.kind == "alarm" else "a reminder")
+    name = _second_person(reminder.label) or (
+        "an alarm" if reminder.kind == "alarm" else "a reminder"
+    )
     return f"{name}, {_moment(due, now)}"
 
 
@@ -458,7 +564,9 @@ def handle(text: str, now: datetime | None = None) -> str | None:
     if _LIST_RE.match(text):
         active = [r for r in store.all() if r.state == PENDING]
         # "How long is left on my timer?" is not asking about the reminders.
-        if re.search(r"\btimers?\b", text, re.IGNORECASE) and not re.search(r"\b(?:alarms?|reminders?)\b", text, re.IGNORECASE):
+        if re.search(r"\btimers?\b", text, re.IGNORECASE) and not re.search(
+            r"\b(?:alarms?|reminders?)\b", text, re.IGNORECASE
+        ):
             active = [r for r in active if r.kind == "timer"]
             if not active:
                 return _say("no_timer")
@@ -513,7 +621,9 @@ def _cancel(text: str, store: ReminderStore, now: datetime) -> str:
         timed = []
         for reminder in active:
             due = datetime.fromtimestamp(reminder.due_at)
-            same_hour = due.hour == _hour24(hour, ap, "", "", True) if ap else due.hour % 12 == hour % 12
+            same_hour = (
+                due.hour == _hour24(hour, ap, "", "", True) if ap else due.hour % 12 == hour % 12
+            )
             if same_hour and due.minute == minute:
                 timed.append(reminder)
         active = timed
@@ -537,7 +647,9 @@ def notify(text: str) -> None:
         return
     if _APP.is_file():
         try:
-            subprocess.run([str(_APP), "--notify", text], check=True, capture_output=True, timeout=10)
+            subprocess.run(
+                [str(_APP), "--notify", text], check=True, capture_output=True, timeout=10
+            )
             return
         except (OSError, subprocess.SubprocessError) as exc:
             # Still show it; clicking this one opens Script Editor.

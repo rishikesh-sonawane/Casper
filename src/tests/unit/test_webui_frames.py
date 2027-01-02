@@ -589,13 +589,20 @@ class TestAlwaysOnFrames:
 
     async def test_missing_model_reports_an_error_instead_of_listening(self, monkeypatch):
         monkeypatch.setattr(webui_server, "_wake_sessions", {})
-        monkeypatch.setattr("src.l2_speech.wake_word_detector.SpokenWakeDetector.load_model", lambda self: None)
+        monkeypatch.setattr(
+            "src.l2_speech.wake_word_detector.SpokenWakeDetector.load_model", lambda self: None
+        )
         ws = _FakeWebSocket()
         await webui_server._handle_frame(
-            _ws(ws), VoicePipeline(processor=None), json.dumps({"type": "always_on", "enabled": True})
+            _ws(ws),
+            VoicePipeline(processor=None),
+            json.dumps({"type": "always_on", "enabled": True}),
         )
         frames = [json.loads(m) for m in ws.sent]
-        assert [f.get("code") or f.get("state") for f in frames] == ["WAKE_MODEL_MISSING_005", "idle"]
+        assert [f.get("code") or f.get("state") for f in frames] == [
+            "WAKE_MODEL_MISSING_005",
+            "idle",
+        ]
         assert frames[0]["text"]
         assert webui_server._wake_sessions == {}
 
@@ -610,7 +617,6 @@ class TestAlwaysOnFrames:
             _ws(ws), pipe, json.dumps({"type": "always_on", "enabled": False})
         )
         assert webui_server._wake_sessions == {}
-
 
 
 @pytest.mark.parametrize(

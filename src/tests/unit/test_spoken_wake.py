@@ -1,4 +1,4 @@
-""""Hey Casper" from the transcriber (roadmap 1.9)."""
+""" "Hey Casper" from the transcriber (roadmap 1.9)."""
 
 import pytest
 
@@ -35,7 +35,8 @@ def test_the_phrase_wakes(said):
 
 
 @pytest.mark.parametrize(
-    "said", ["Hey Jasper", "hey caster", "hey guys", "Casper is a friendly ghost", "I said hey Casper", ""]
+    "said",
+    ["Hey Jasper", "hey caster", "hey guys", "Casper is a friendly ghost", "I said hey Casper", ""],
 )
 def test_other_words_do_not(said):
     assert hear(said, LOUD * 25 + QUIET * 20) == (False, 2)  # heard twice, then let go

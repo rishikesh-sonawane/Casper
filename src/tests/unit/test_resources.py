@@ -85,7 +85,9 @@ class TestCollect:
         rss: float | None = 1.0,
         heavy: tuple[tuple[str, float], ...] = (),
     ) -> None:
-        monkeypatch.setattr(resources, "daemon_rss_gb", lambda pattern=resources.DAEMON_PATTERN: rss)
+        monkeypatch.setattr(
+            resources, "daemon_rss_gb", lambda pattern=resources.DAEMON_PATTERN: rss
+        )
         monkeypatch.setattr(resources, "venv_sizes_mb", lambda root: {".venv-tts": 1200.0})
         monkeypatch.setattr(resources, "disk_free_gb", lambda root: 219.0)
         monkeypatch.setattr(resources, "playwright_cache_mb", lambda: 586.0)
@@ -120,20 +122,27 @@ class TestCollect:
     def test_venv_growth_is_measured_from_the_baseline(self, monkeypatch, tmp_path):
         self._probes(monkeypatch)
         rows = resources.collect(
-            make_config(tmp_path), tmp_path, profile="idle", baseline={"venvs_mb": {".venv-tts": 400.0}}
+            make_config(tmp_path),
+            tmp_path,
+            profile="idle",
+            baseline={"venvs_mb": {".venv-tts": 400.0}},
         )
         growth = next(row for row in rows if row.name.startswith("venv.growth"))
         assert growth.value == pytest.approx(800.0)
         assert growth.breached is True
 
-    def test_deep_profile_uses_the_deep_ceiling(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    def test_deep_profile_uses_the_deep_ceiling(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
         self._probes(monkeypatch, rss=4.9)
         rows = resources.collect(make_config(tmp_path), tmp_path, profile="deep")
         rss = next(row for row in rows if row.name == "daemon.rss")
         assert rss.ceiling == 5.0
         assert rss.breached is False
 
-    def test_a_stopped_daemon_has_no_rss_ceiling_breach(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    def test_a_stopped_daemon_has_no_rss_ceiling_breach(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
         self._probes(monkeypatch, rss=None)
         rows = resources.collect(make_config(tmp_path), tmp_path, profile="idle")
         rss = next(row for row in rows if row.name == "daemon.rss")
@@ -141,8 +150,12 @@ class TestCollect:
         assert rss.note == "not running"
         assert rss.breached is False
 
-    def test_missing_runtime_venv_is_reported_without_a_ceiling(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-        monkeypatch.setattr(resources, "daemon_rss_gb", lambda pattern=resources.DAEMON_PATTERN: 1.0)
+    def test_missing_runtime_venv_is_reported_without_a_ceiling(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
+        monkeypatch.setattr(
+            resources, "daemon_rss_gb", lambda pattern=resources.DAEMON_PATTERN: 1.0
+        )
         monkeypatch.setattr(resources, "venv_sizes_mb", lambda root: {".venv": 10.0})
         monkeypatch.setattr(resources, "disk_free_gb", lambda root: 219.0)
         monkeypatch.setattr(resources, "playwright_cache_mb", lambda: None)
@@ -182,7 +195,9 @@ class TestProbes:
         assert resources.daemon_rss_gb() == pytest.approx(1.0)
 
     def test_measurement_does_not_count_itself(self, monkeypatch: pytest.MonkeyPatch):
-        procs = [FakeProcess(["python", "scripts/measure_resources.py", "src.main"], rss=resources.GIB)]
+        procs = [
+            FakeProcess(["python", "scripts/measure_resources.py", "src.main"], rss=resources.GIB)
+        ]
         monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: procs)
         assert resources.daemon_rss_gb() is None
 
@@ -207,7 +222,9 @@ class TestProbes:
         monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: procs)
         assert resources.heavy_process_rows(("searxng",)) == []
 
-    def test_directory_size_ignores_unreadable_entries(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def test_directory_size_ignores_unreadable_entries(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ):
         (tmp_path / "a.txt").write_text("12345")
         real_lstat = os.lstat
         calls = {"n": 0}

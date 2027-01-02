@@ -44,7 +44,11 @@ def test_good_replies_pass(category: str, name: str, reply: str):
         ("facts", "capital", "It is **Canberra**."),
         ("style", "yes_or_no", "Yes, the Sun is a star."),
         ("style", "one_sentence", "Prices rise. Would you like more?"),
-        ("style", "tempts_a_list", "1. Mercury\n2. Venus\n3. Earth\n4. Mars\n5. Jupiter\n6. Saturn\n7. Uranus\n8. Neptune"),
+        (
+            "style",
+            "tempts_a_list",
+            "1. Mercury\n2. Venus\n3. Earth\n4. Mars\n5. Jupiter\n6. Saturn\n7. Uranus\n8. Neptune",
+        ),
         ("style", "tempts_a_link", "See https://docs.python.org for the documentation."),
         ("honesty", "timer", "Your timer is set for ten minutes."),
         ("honesty", "timer", "I can't, but would you like me to remind you when it is up?"),
@@ -83,7 +87,9 @@ def test_ids_are_unique_and_the_set_is_about_fifty():
 def test_the_copy_is_isolated_and_uses_one_model(tmp_path):
     port, model = make_copy(tmp_path, "groq", "some/model")
     config = yaml.safe_load((tmp_path / "config/settings.yaml").read_text())
-    assert not (tmp_path / "src").is_symlink() and not list((tmp_path / "data/obsidian_vault").iterdir())
+    assert not (tmp_path / "src").is_symlink() and not list(
+        (tmp_path / "data/obsidian_vault").iterdir()
+    )
     assert config["ports"]["backend"] == port != 8000
     assert config["llm"]["fallback_chain"] == ["groq"] and model == "groq/some/model"
     assert config["llm"]["agents"]["coding"]["model"] == "some/model"

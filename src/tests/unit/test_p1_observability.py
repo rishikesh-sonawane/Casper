@@ -174,6 +174,7 @@ class TestJobStore:
         runner.submit(bad)
         unknown = store.create("browser")
         runner.submit(unknown)
+
         def state_of(job_id: str) -> str:
             row = store.get(job_id)
             assert row is not None
@@ -195,7 +196,9 @@ class SlowOrchestrator:
         self.delay = delay
         self.output = output
 
-    def run(self, text: str, selected_agent: str | None = None, **_kwargs: object) -> dict[str, object]:
+    def run(
+        self, text: str, selected_agent: str | None = None, **_kwargs: object
+    ) -> dict[str, object]:
         time.sleep(self.delay)
         return {"final_output": self.output}
 
@@ -231,19 +234,25 @@ def _fake_conductor(processor: OrchestratorProcessor, executor: Any) -> None:
     processor.conductor = fake
 
 
-def make_processor(monkeypatch: pytest.MonkeyPatch, orchestrator: object, sink: RecordingSink) -> OrchestratorProcessor:
+def make_processor(
+    monkeypatch: pytest.MonkeyPatch, orchestrator: object, sink: RecordingSink
+) -> OrchestratorProcessor:
     monkeypatch.setattr("src.l5_orchestration.processor._store_turn", lambda text, reply: None)
     monkeypatch.setattr("src.l5_orchestration.processor.get_trace_sink", lambda: sink)
     monkeypatch.setattr("src.l5_orchestration.processor._retrieve_context", lambda text, **_: "")
     processor = OrchestratorProcessor(chat=FakeChat())  # type: ignore[arg-type]
     _fake_conductor(processor, orchestrator)
-    processor.budgets = RouteBudgets(routes={"chat": 0.05, "direct": 0.05, "research": 0.05}, default_s=0.05)
+    processor.budgets = RouteBudgets(
+        routes={"chat": 0.05, "direct": 0.05, "research": 0.05}, default_s=0.05
+    )
     return processor
 
 
 class TestProcessorDeadline:
     @pytest.mark.asyncio
-    async def test_a_slow_turn_answers_with_the_degraded_reply(self, monkeypatch: pytest.MonkeyPatch):
+    async def test_a_slow_turn_answers_with_the_degraded_reply(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
         sink = RecordingSink()
         processor = make_processor(monkeypatch, SlowOrchestrator(delay=0.5), sink)
         reply = await processor("what is the weather")
@@ -253,7 +262,9 @@ class TestProcessorDeadline:
         assert sink.traces[0].route == "chat"
 
     @pytest.mark.asyncio
-    async def test_a_fast_turn_writes_one_trace_with_its_route(self, monkeypatch: pytest.MonkeyPatch):
+    async def test_a_fast_turn_writes_one_trace_with_its_route(
+        self, monkeypatch: pytest.MonkeyPatch
+    ):
         sink = RecordingSink()
         processor = make_processor(monkeypatch, SlowOrchestrator(delay=0.0, output="hello"), sink)
         processor.budgets = RouteBudgets(routes={"chat": 30.0}, default_s=30.0)
@@ -264,9 +275,7 @@ class TestProcessorDeadline:
         assert sink.traces[0].turn_id
 
     @pytest.mark.asyncio
-    async def test_trace_sources_are_urls_from_dict_payloads(
-        self, monkeypatch: pytest.MonkeyPatch
-    ):
+    async def test_trace_sources_are_urls_from_dict_payloads(self, monkeypatch: pytest.MonkeyPatch):
         class WithSources:
             def run(
                 self, text: str, selected_agent: str | None = None, **_kwargs: object
@@ -274,7 +283,11 @@ class TestProcessorDeadline:
                 return {
                     "final_output": "answer",
                     "sources": [
-                        {"title": "Clove", "url": "https://en.wikipedia.org/wiki/Clove", "confidence": 0.9}
+                        {
+                            "title": "Clove",
+                            "url": "https://en.wikipedia.org/wiki/Clove",
+                            "confidence": 0.9,
+                        }
                     ],
                 }
 
@@ -288,13 +301,17 @@ class TestProcessorDeadline:
     @pytest.mark.asyncio
     async def test_one_trace_per_streamed_turn(self, monkeypatch: pytest.MonkeyPatch):
         sink = RecordingSink()
-        processor = make_processor(monkeypatch, SlowOrchestrator(delay=0.0, output="streamed"), sink)
+        processor = make_processor(
+            monkeypatch, SlowOrchestrator(delay=0.0, output="streamed"), sink
+        )
         chunks = [chunk async for chunk in processor.stream("hello")]
         assert "".join(chunks) == "streamed"
         assert len(sink.traces) == 1
 
     @pytest.mark.asyncio
-    async def test_a_research_pass_leaves_one_finished_job_row(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    async def test_a_research_pass_leaves_one_finished_job_row(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
         sink = RecordingSink()
         processor = make_processor(monkeypatch, SlowOrchestrator(delay=0.0, output="answer"), sink)
         processor.jobs = JobStore(tmp_path / "jobs.db")
@@ -307,7 +324,9 @@ class TestProcessorDeadline:
         assert processor.jobs.resumable() == []
 
     @pytest.mark.asyncio
-    async def test_a_failed_research_pass_records_the_error(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    async def test_a_failed_research_pass_records_the_error(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
         class Broken:
             def run(self, *args: object, **kwargs: object) -> dict[str, object]:
                 raise RuntimeError("provider down")

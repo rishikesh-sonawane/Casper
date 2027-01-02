@@ -209,19 +209,33 @@ def collect(
     rss = daemon_rss_gb()
     if profile == "idle":
         ceiling = idle_ceiling(baseline_rss, config.max_idle_rss_gb, config.idle_headroom_pct)
-        note = "not running" if rss is None else f"baseline {baseline_rss or 0:.2f} GB + {config.idle_headroom_pct:g}%"
+        note = (
+            "not running"
+            if rss is None
+            else f"baseline {baseline_rss or 0:.2f} GB + {config.idle_headroom_pct:g}%"
+        )
     elif profile == "research":
         ceiling = config.max_task_rss_gb
         note = "one browser + fetch in flight"
     else:
         ceiling = config.max_deep_research_rss_gb
         note = "deep research at full width"
-    rows.append(Measurement("daemon.rss", round(rss, 2) if rss is not None else None, "GB", ceiling=ceiling, note=note))
+    rows.append(
+        Measurement(
+            "daemon.rss",
+            round(rss, 2) if rss is not None else None,
+            "GB",
+            ceiling=ceiling,
+            note=note,
+        )
+    )
 
     venvs = venv_sizes_mb(root)
     runtime_mb = venvs.get(config.runtime_venv)
     baseline_venvs = (baseline or {}).get("venvs_mb") or {}
-    baseline_runtime = baseline_venvs.get(config.runtime_venv) if isinstance(baseline_venvs, dict) else None
+    baseline_runtime = (
+        baseline_venvs.get(config.runtime_venv) if isinstance(baseline_venvs, dict) else None
+    )
     if runtime_mb is not None:
         if isinstance(baseline_runtime, (int, float)):
             growth = runtime_mb - float(baseline_runtime)
@@ -246,7 +260,9 @@ def collect(
             )
 
     total_venv_mb = sum(venvs.values())
-    rows.append(Measurement("venv.total", round(total_venv_mb, 0), "MB", note=f"{len(venvs)} venvs"))
+    rows.append(
+        Measurement("venv.total", round(total_venv_mb, 0), "MB", note=f"{len(venvs)} venvs")
+    )
 
     rows.append(
         Measurement(

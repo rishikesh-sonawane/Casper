@@ -79,7 +79,7 @@ def fetch_static(url: str, *, timeout_s: float) -> FetchedPage:
             headers={"User-Agent": _user_agent()},
             allow_redirects=True,
         )
-        html = response.text[:_max_bytes()]
+        html = response.text[: _max_bytes()]
         return FetchedPage(
             url=url,
             final_url=str(response.url),
@@ -119,7 +119,7 @@ def fetch_browser(url: str, *, timeout_s: float) -> FetchedPage:
                 page = browser.new_page(user_agent=_user_agent())
                 page.set_default_timeout(deadline_s)
                 response = page.goto(url, timeout=deadline_s, wait_until="domcontentloaded")
-                html = page.content()[:_max_bytes()]
+                html = page.content()[: _max_bytes()]
                 status = int(response.status) if response is not None else 0
                 return FetchedPage(
                     url=url,
@@ -155,7 +155,9 @@ def fetch_page(url: str, *, timeout_s: float | None = None) -> FetchedPage:
         return page
     if not _setting("browser", default=True):
         return page
-    logger.info("Static fetch of %s was an empty shell (%s); using the browser", url, page.error or "empty")
+    logger.info(
+        "Static fetch of %s was an empty shell (%s); using the browser", url, page.error or "empty"
+    )
     rendered = fetch_browser(url, timeout_s=timeout)
     if rendered.ok and len(rendered.html) > len(page.html):
         return rendered

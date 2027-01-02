@@ -580,7 +580,9 @@ class Conductor:
                 text,
                 alternate=research_alternate,
                 refinement=research_refinement,
-                deep=research_depth() == "deep" and not research_alternate and research_refinement is None,
+                deep=research_depth() == "deep"
+                and not research_alternate
+                and research_refinement is None,
             )
         if route == "coding":
             return self._coding(text)
@@ -611,9 +613,7 @@ class Conductor:
         from src.l6_agents.research_agent import ResearchAgent
 
         agent = ResearchAgent()
-        output = agent.run(
-            text, alternate_sources=alternate, refinement=refinement, deep=deep
-        )
+        output = agent.run(text, alternate_sources=alternate, refinement=refinement, deep=deep)
         report = getattr(agent, "deep_report", None)
         return {
             "final_output": output,

@@ -93,7 +93,14 @@ class JobStore:
                 "INSERT INTO jobs (id, kind, payload, state, created_at) VALUES (?, ?, ?, ?, ?)",
                 (job_id, kind, json.dumps(payload or {}), PENDING, created),
             )
-        return Job(id=job_id, kind=kind, payload=payload or {}, state=PENDING, attempts=0, created_at=created)
+        return Job(
+            id=job_id,
+            kind=kind,
+            payload=payload or {},
+            state=PENDING,
+            attempts=0,
+            created_at=created,
+        )
 
     def start(self, job_id: str) -> None:
         with self._connect() as connection:

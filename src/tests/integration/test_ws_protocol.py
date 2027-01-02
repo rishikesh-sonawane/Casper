@@ -507,7 +507,12 @@ class TestConversationFrame:
                 while json.loads(ws.receive_text()).get("state") != "idle":
                     pass
 
-            turns: list[Any] = [["my cat is Miso", "Nice name."], ["broken"], "junk", ["x" * 9000, 1]]
+            turns: list[Any] = [
+                ["my cat is Miso", "Nice name."],
+                ["broken"],
+                "junk",
+                ["x" * 9000, 1],
+            ]
             ws.send_text(json.dumps({"type": "conversation", "turns": turns}))
             ask()
             ws.send_text(json.dumps({"type": "conversation", "turns": []}))
@@ -596,7 +601,10 @@ class TestReminderFrames:
 
         monkeypatch.setattr(reminders, "run_jxa", broken)
         pipeline = VoicePipeline(processor=_echo_processor, tts=_FakeTTS())
-        with TestClient(create_app(pipeline=pipeline)) as client, client.websocket_connect("/ws") as ws:
+        with (
+            TestClient(create_app(pipeline=pipeline)) as client,
+            client.websocket_connect("/ws") as ws,
+        ):
             frame = ws.receive_json()
             assert frame["type"] == "reminders"
             [item] = frame["items"]
@@ -623,7 +631,9 @@ class TestOneVoiceForAReminder:
         monkeypatch.setattr(webui_server, "_reminder_items", lambda: ringing)
         first: Any = "first"
         second: Any = "second"
-        monkeypatch.setattr(webui_server, "_clients", {id(first): (first, []), id(second): (second, [])})
+        monkeypatch.setattr(
+            webui_server, "_clients", {id(first): (first, []), id(second): (second, [])}
+        )
 
         asyncio.run(webui_server._push_reminders())
         assert "say" in sent[second][0] and "say" not in sent[first][0]
@@ -672,6 +682,11 @@ class TestDocumentFrames:
         pipeline = VoicePipeline(processor=_echo_processor, tts=_FakeTTS())
         with TestClient(create_app(pipeline=pipeline)).websocket_connect("/ws") as ws:
             ws.send_json({"type": "document", "name": "a.txt", "data": "aGVsbG8="})
-            assert ws.receive_json() == {"type": "document", "name": "a.txt", "pages": 0, "whole": True}
+            assert ws.receive_json() == {
+                "type": "document",
+                "name": "a.txt",
+                "pages": 0,
+                "whole": True,
+            }
             ws.send_json({"type": "document", "name": "a.pdf", "data": "aGVsbG8="})
             assert "couldn't open" in ws.receive_json()["error"]

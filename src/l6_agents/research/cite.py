@@ -88,9 +88,7 @@ def sentence_citations(sentence: str, count: int, *, low: int = 1) -> list[int]:
     return found
 
 
-def audit(
-    answer: str, count: int, *, required: bool | None = None, low: int = 1
-) -> CitationReport:
+def audit(answer: str, count: int, *, required: bool | None = None, low: int = 1) -> CitationReport:
     """Drop uncited claims and measure support.
 
     ``support`` is the share of the answer's sentences that carried a resolvable

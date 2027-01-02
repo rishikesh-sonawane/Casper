@@ -11,7 +11,11 @@ from src.l5_orchestration.tools import Tool, ToolRegistry, ToolResult
 
 
 def call(name: str, **args: object) -> dict[str, object]:
-    return {"id": name, "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+    return {
+        "id": name,
+        "type": "function",
+        "function": {"name": name, "arguments": json.dumps(args)},
+    }
 
 
 @pytest.fixture
@@ -40,7 +44,10 @@ def world(monkeypatch):
         chain,
         "_registry",
         lambda: ToolRegistry(
-            [record("get_weather", False, chain.WeatherArgs), record("create_note", True, chain.NoteArgs)]
+            [
+                record("get_weather", False, chain.WeatherArgs),
+                record("create_note", True, chain.NoteArgs),
+            ]
         ),
     )
     current_session().restart()
@@ -65,7 +72,9 @@ def test_a_read_runs_and_a_write_waits_for_yes(world):
     assert current_session().pending_actions == []
 
 
-@pytest.mark.parametrize("said", ["no", "no thanks", "what's the capital of France?", "yes but call it Trip"])
+@pytest.mark.parametrize(
+    "said", ["no", "no thanks", "what's the capital of France?", "yes but call it Trip"]
+)
 def test_anything_but_a_plain_yes_runs_nothing(world, said):
     ran, script, _ = world
     ask(script, call("create_note", title="t", body="b"))
@@ -135,6 +144,8 @@ def test_a_model_failure_changes_nothing(world, monkeypatch):
     assert ran == [] and current_session().pending_actions == []
 
 
-@pytest.mark.parametrize("said, answer", [("Yes.", True), ("no", True), ("yeah okay", True), ("mm hmm", False)])
+@pytest.mark.parametrize(
+    "said, answer", [("Yes.", True), ("no", True), ("yeah okay", True), ("mm hmm", False)]
+)
 def test_a_yes_or_no_is_recognised(said, answer):
     assert chain.answers(said) is answer

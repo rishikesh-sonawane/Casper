@@ -65,7 +65,9 @@ class RouteBudgets:
             get_setting("turn_budget", "degraded_answer", default=DEFAULT_DEGRADED_ANSWER)
             or DEFAULT_DEGRADED_ANSWER
         )
-        return cls(routes=routes, default_s=default_s if default_s > 0 else 30.0, degraded_answer=answer)
+        return cls(
+            routes=routes, default_s=default_s if default_s > 0 else 30.0, degraded_answer=answer
+        )
 
     def seconds_for(self, route: str | None) -> float:
         if not route:

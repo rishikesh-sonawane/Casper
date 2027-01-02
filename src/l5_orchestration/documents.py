@@ -39,7 +39,10 @@ def read(name: str, data: bytes) -> Document:
 
             reader = PdfReader(io.BytesIO(data))
             pages = len(reader.pages)
-            parts = (reader.pages[i].extract_text() or "" for i in range(min(pages, _limit("max_pages", 200))))
+            parts = (
+                reader.pages[i].extract_text() or ""
+                for i in range(min(pages, _limit("max_pages", 200)))
+            )
             text = "\n".join(parts)
         elif suffix == ".docx":
             from docx import Document as Docx
@@ -76,6 +79,8 @@ def excerpt(document: Document, question: str) -> str:
     chunks = [document.text[i : i + _CHUNK] for i in range(0, len(document.text), _CHUNK)]
     wanted = content_tokens(question)
     # The opening usually says what the file is; then best match, then reading order.
-    ranked = sorted(range(1, len(chunks)), key=lambda i: (-len(wanted & content_tokens(chunks[i])), i))
+    ranked = sorted(
+        range(1, len(chunks)), key=lambda i: (-len(wanted & content_tokens(chunks[i])), i)
+    )
     keep = [0, *ranked][: max(1, _limit("context_chars", 12000) // _CHUNK)]
     return "\n[...]\n".join(chunks[i] for i in sorted(keep))

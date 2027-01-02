@@ -110,9 +110,7 @@ class TestRefinementThroughCitedPipeline:
         assert messages_box
         assert "Sources:" in str(messages_box[0][-1].get("content", ""))
 
-    def test_refinement_falls_back_to_snippet_path_when_base_has_no_passages(
-        self, monkeypatch
-    ):
+    def test_refinement_falls_back_to_snippet_path_when_base_has_no_passages(self, monkeypatch):
         agent = ResearchAgent()
         base_task = "health benefits of green tea"
         refinement = "the downsides"

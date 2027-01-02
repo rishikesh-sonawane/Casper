@@ -13,7 +13,11 @@ from src.l5_orchestration.processor import _research_topic
 @pytest.mark.parametrize(
     ("said", "at", "label"),
     [
-        ("uh no can you uh add a reminder for me to drink water On 9:20 pm", (21, 20), "drink water"),
+        (
+            "uh no can you uh add a reminder for me to drink water On 9:20 pm",
+            (21, 20),
+            "drink water",
+        ),
         ("Uh, Okay remind me to drink water at 9 21 cm", (21, 21), "drink water"),
         ("Okay remind me Two Drink water at 9:21 p.m.", (21, 21), "Drink water"),
     ],

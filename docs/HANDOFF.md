@@ -35,7 +35,7 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Last full checks**: 2027-01-01: 21:36 pytest (unit + integration), ruff and mypy passed on the latest code; 31 frontend tests, the build and 35 browser tests passed at 20:46 (no frontend change since).
 
-**GitHub checks** (run on every push to `main`): Code Quality fails because CI installs the latest ruff (0.17.8), which flags 5 unused `noqa` comments in `chain.py`, `reminders.py` and `test_reminders.py`; `black --check` runs after it and has not been reached. Docker Build passes. The web page jobs pass. **The Tests workflow is switched off** (2027-01-01, the user's choice): its Python job appeared to hang on macOS (one earlier run also failed on a PyPI 403). Turn it back on with `gh workflow enable tests.yml`, then read the log. Until then run the checks locally.
+**GitHub checks** (run on every push to `main`): Code Quality failed on 2027-01-01 at the ruff step, so mypy and black never ran there. Fixed in the working tree on 2027-01-02 (passes locally with ruff 0.16.3; CI installs the latest, so only a push confirms it). Integration tests all pass, but the process sometimes crashes on exit (code 134), with or without these changes; not fixed. Docker Build passes. The web page jobs pass. **The Tests workflow is switched off** (2027-01-01, the user's choice): its Python job appeared to hang on macOS (one earlier run also failed on a PyPI 403). Turn it back on with `gh workflow enable tests.yml`, then read the log. Until then run the checks locally.
 
 **Memory use**: the server alone is 3.7 GB, peak 4.2 GB (`footprint -p`, Qwen3 loaded), without browser, Docker or Ollama.
 
@@ -46,6 +46,17 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 ## Done on 2027-01-01
 
 Untrusted text from web pages and notes is ignored; live weather; two jobs in one request (`src/l5_orchestration/chain.py`, changes wait for a "yes"); only one open page speaks a reminder; "yes"/"uh huh" over a reply; "Hey Casper". Details are in `CHANGELOG.md` and the roadmap.
+
+## LinkedIn post: this is done when
+
+The user asked to be told to post once all of these are true, and not before.
+
+- [x] ruff, mypy, black and the unit tests pass locally (2027-01-02)
+- [x] README rewritten (2027-01-02)
+- [ ] The user has seen what becomes public and is OK with it
+- [ ] Committed and pushed (needs the user's yes)
+- [ ] Code Quality passes on GitHub
+- [ ] The user has recorded a 60-90 s demo video
 
 ## Next steps
 

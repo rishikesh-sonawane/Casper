@@ -58,7 +58,9 @@ def test_a_failed_start_is_cleaned_up_and_not_repeated_at_once(docker):
 
 
 def test_stops_after_being_idle(docker, monkeypatch):
-    monkeypatch.setattr(service, "_setting", lambda key, default: 0.05 if key == "idle_stop_s" else default)
+    monkeypatch.setattr(
+        service, "_setting", lambda key, default: 0.05 if key == "idle_stop_s" else default
+    )
     service.ensure_running()
     assert service._idle is not None
     service._idle.join(2)

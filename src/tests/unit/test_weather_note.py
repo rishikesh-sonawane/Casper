@@ -7,8 +7,10 @@ from src.l5_orchestration import briefing
 DATA = {
     "current": {"temperature_2m": 31.4, "weather_code": 0},
     "daily": {
-        "temperature_2m_max": [35, 34], "temperature_2m_min": [21, 22],
-        "weather_code": [0, 61], "precipitation_probability_max": [0, 80],
+        "temperature_2m_max": [35, 34],
+        "temperature_2m_min": [21, 22],
+        "weather_code": [0, 61],
+        "precipitation_probability_max": [0, 80],
     },
 }
 

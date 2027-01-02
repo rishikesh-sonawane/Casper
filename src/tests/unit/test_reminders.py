@@ -1,4 +1,3 @@
-# ruff: noqa: DTZ001, DTZ006 — reminders run on the local wall clock.
 from __future__ import annotations
 
 from datetime import datetime
@@ -37,11 +36,19 @@ def _made(text: str) -> tuple[str, str, str] | None:
         ("Remind me in 20 minutes to call my mum.", ("reminder", "call my mum", "01 13:50:00")),
         ("in 20 minutes remind me to stretch", ("reminder", "stretch", "01 13:50:00")),
         ("remind me to call mum at five", ("reminder", "call mum", "01 17:00:00")),
-        ("remind me tomorrow at 9 to book a 30 minute massage",
-         ("reminder", "book a 30 minute massage", "02 09:00:00")),
-        ("remind me to take a second look tomorrow", ("reminder", "take a second look", "02 09:00:00")),
+        (
+            "remind me tomorrow at 9 to book a 30 minute massage",
+            ("reminder", "book a 30 minute massage", "02 09:00:00"),
+        ),
+        (
+            "remind me to take a second look tomorrow",
+            ("reminder", "take a second look", "02 09:00:00"),
+        ),
         ("remind me in two days at 9 to pay rent", ("reminder", "pay rent", "03 09:00:00")),
-        ("remind me to renew my library card at 6 pm", ("reminder", "renew my library card", "01 18:00:00")),
+        (
+            "remind me to renew my library card at 6 pm",
+            ("reminder", "renew my library card", "01 18:00:00"),
+        ),
         ("set a timer for 10 minutes", ("timer", "", "01 13:40:00")),
         ("set a pasta timer for ten minutes", ("timer", "pasta", "01 13:40:00")),
         ("Set a 10-minute timer.", ("timer", "", "01 13:40:00")),
@@ -95,10 +102,18 @@ def test_a_timer_needs_a_unit_and_repeats_are_refused():
 
 
 def test_list_and_cancel():
-    for text in ("set an alarm for 7", "set a timer for 10 minutes", "remind me to call my mum at 5"):
+    for text in (
+        "set an alarm for 7",
+        "set a timer for 10 minutes",
+        "remind me to call my mum at 5",
+    ):
         _say_to(text, NOW)
     listed = _say_to("what reminders do I have", NOW)
-    assert "call your mum, at 5:00 PM" in listed and "10 minutes left" in listed and "an alarm" in listed
+    assert (
+        "call your mum, at 5:00 PM" in listed
+        and "10 minutes left" in listed
+        and "an alarm" in listed
+    )
     left = _say_to("how much time is left on my timer", NOW)
     assert "10 minutes left" in left and "mum" not in left
     assert _say_to("set a pasta timer for 2 minutes", NOW) == "Pasta timer set for 2 minutes."

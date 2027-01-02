@@ -36,7 +36,12 @@ def _healthy() -> bool:
 def _docker_running() -> bool:
     # Docker Desktop is never opened for this: closed means use the next provider.
     try:
-        return subprocess.run(["docker", "info"], capture_output=True, timeout=5, check=False).returncode == 0
+        return (
+            subprocess.run(
+                ["docker", "info"], capture_output=True, timeout=5, check=False
+            ).returncode
+            == 0
+        )
     except (OSError, subprocess.TimeoutExpired):
         return False
 

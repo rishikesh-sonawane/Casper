@@ -18,7 +18,10 @@ logger = logging.getLogger("casper.l5.briefing")
 
 _FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 _PLACES_URL = "https://geocoding-api.open-meteo.com/v1/search"
-_ASKS_WEATHER = re.compile(r"\b(weather|temperature|forecast|rain\w*|umbrella|(hot|cold|warm) (outside|today|tomorrow))\b", re.IGNORECASE)
+_ASKS_WEATHER = re.compile(
+    r"\b(weather|temperature|forecast|rain\w*|umbrella|(hot|cold|warm) (outside|today|tomorrow))\b",
+    re.IGNORECASE,
+)
 # "in Pune", "for New Delhi tomorrow"; not "for tomorrow" or "in the morning".
 _PLACE = re.compile(
     r"\b(?:in|at|for)\s+(?!(?:the|a|an|my|this|next|today|tomorrow|tonight|now|me)\b)"
@@ -27,8 +30,17 @@ _PLACE = re.compile(
 )
 # WMO weather codes, as Open-Meteo reports them; the highest key not above the code wins.
 _SKIES = {
-    0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "cloudy", 45: "foggy", 51: "drizzle",
-    61: "rain", 71: "snow", 80: "showers", 85: "snow showers", 95: "thunderstorms",
+    0: "clear",
+    1: "mostly clear",
+    2: "partly cloudy",
+    3: "cloudy",
+    45: "foggy",
+    51: "drizzle",
+    61: "rain",
+    71: "snow",
+    80: "showers",
+    85: "snow showers",
+    95: "thunderstorms",
 }
 
 # Returns null without calendar access. Recurring events are expanded by EventKit.
@@ -86,14 +98,17 @@ def _get(url: str, params: dict[str, Any]) -> dict[str, Any]:
 
 def _forecast(latitude: Any, longitude: Any) -> dict[str, Any]:
     """Now, today and tomorrow at a point."""
-    return _get(_FORECAST_URL, {
-        "latitude": latitude,
-        "longitude": longitude,
-        "current": "temperature_2m,weather_code",
-        "daily": "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",
-        "forecast_days": 2,
-        "timezone": "auto",
-    })
+    return _get(
+        _FORECAST_URL,
+        {
+            "latitude": latitude,
+            "longitude": longitude,
+            "current": "temperature_2m,weather_code",
+            "daily": "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",
+            "forecast_days": 2,
+            "timezone": "auto",
+        },
+    )
 
 
 def _home() -> dict[str, Any]:
@@ -105,8 +120,11 @@ def _place(name: str) -> dict[str, Any] | None:
     if not found:
         return None
     hit = found[0]
-    return {"city": f"{hit['name']}, {hit.get('country', '')}", "latitude": hit["latitude"],
-            "longitude": hit["longitude"]}
+    return {
+        "city": f"{hit['name']}, {hit.get('country', '')}",
+        "latitude": hit["latitude"],
+        "longitude": hit["longitude"],
+    }
 
 
 def _weather() -> dict[str, Any]:
@@ -162,7 +180,9 @@ def _events() -> list[dict[str, Any]] | None:
     if found is None:
         return None
     # A holiday is often in two calendars, with either apostrophe.
-    unique = {(e["title"].replace("\u2019", "'").casefold(), e["start"], e["all_day"]): e for e in found}
+    unique = {
+        (e["title"].replace("\u2019", "'").casefold(), e["start"], e["all_day"]): e for e in found
+    }
     return sorted(unique.values(), key=lambda e: (not e["all_day"], e["start"]))[:20]
 
 

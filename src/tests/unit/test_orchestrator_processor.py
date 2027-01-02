@@ -1209,9 +1209,7 @@ class TestOrchestratorProcessorRouting:
         monkeypatch.setattr(sqlite_manager.SQLiteManager, "all_preferences", lambda *a, **k: [])
 
     async def _stream(self, text: str, *, speak: bool = True) -> str:
-        return "".join(
-            [token async for token in self.processor.stream(text, speak=speak)]
-        )
+        return "".join([token async for token in self.processor.stream(text, speak=speak)])
 
     def _processor(self, monkeypatch, answer: str):
         from collections.abc import AsyncIterator
@@ -1444,9 +1442,7 @@ class TestOrchestratorProcessorRouting:
         assert current_session().research_full_answer is None
         assert len(reply) > int(get_setting("research", "max_spoken_chars"))
 
-    def test_typed_tell_me_more_shows_the_whole_remainder(
-        self, monkeypatch, no_llm_supervisor
-    ):
+    def test_typed_tell_me_more_shows_the_whole_remainder(self, monkeypatch, no_llm_supervisor):
         from src.l5_orchestration.session import current_session
         from src.shared.utils import get_setting, get_system_prompt
 

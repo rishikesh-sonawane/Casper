@@ -69,7 +69,8 @@ def make_gateway(
         ],
         ledger=CostLedger(tmp_path / "ledger.db"),
         completion_fn=completion,
-        pricing=pricing or {"groq/openai/gpt-oss-120b": {"input_per_1m": 1.0, "output_per_1m": 2.0}},
+        pricing=pricing
+        or {"groq/openai/gpt-oss-120b": {"input_per_1m": 1.0, "output_per_1m": 2.0}},
         max_attempts=2,
         retry_max_wait_s=20.0,
         retry_hint_buffer_s=0.0,
@@ -85,7 +86,9 @@ def messages() -> list[dict[str, str]]:
 
 class TestChain:
     def test_config_chain_resolves_each_provider(self, monkeypatch):
-        monkeypatch.setattr(gw, "get_env", lambda name, default="": {"GROQ_API_KEY": "gsk"}.get(name, default))
+        monkeypatch.setattr(
+            gw, "get_env", lambda name, default="": {"GROQ_API_KEY": "gsk"}.get(name, default)
+        )
         entries = chain_entries()
         assert [entry.provider for entry in entries] == ["gemini", "groq", "ollama"]
         assert entries[0].model == "gemini/gemini-3.1-flash-lite"
@@ -124,7 +127,9 @@ class TestChain:
 
 class TestFailover:
     def test_invalid_primary_is_replaced_by_the_secondary(self, tmp_path):
-        fake = FakeLLM([ProviderError("401 invalid api key", status_code=401), response("second provider")])
+        fake = FakeLLM(
+            [ProviderError("401 invalid api key", status_code=401), response("second provider")]
+        )
         reply = make_gateway(tmp_path, fake).complete(messages())
 
         assert reply.text == "second provider"
@@ -136,7 +141,9 @@ class TestFailover:
         ]
 
     def test_a_timeout_moves_on_without_stalling(self, tmp_path):
-        fake = FakeLLM([ProviderError("Request timed out", status_code=None), response("fast provider")])
+        fake = FakeLLM(
+            [ProviderError("Request timed out", status_code=None), response("fast provider")]
+        )
         reply = make_gateway(tmp_path, fake).complete(messages())
 
         assert reply.text == "fast provider"
@@ -156,7 +163,9 @@ class TestFailover:
         assert fake.calls[0]["timeout"] == 7.5
 
     def test_total_failure_names_every_provider(self, tmp_path):
-        fake = FakeLLM([ProviderError("boom", status_code=500), ProviderError("nope", status_code=401)])
+        fake = FakeLLM(
+            [ProviderError("boom", status_code=500), ProviderError("nope", status_code=401)]
+        )
         with pytest.raises(GatewayError) as caught:
             make_gateway(tmp_path, fake).complete(messages())
 
@@ -171,10 +180,16 @@ class TestRetry:
     def test_rate_limit_waits_the_stated_hint_and_succeeds(self, tmp_path, monkeypatch):
         waits: list[float] = []
         monkeypatch.setattr("src.l3_llm.gateway.time.sleep", lambda seconds: waits.append(seconds))
-        fake = FakeLLM([
-            ProviderError("Rate limit reached. Please try again in 1.5s", status_code=429, retry_after_s=1.5),
-            response("after the wait", tokens_in=100, tokens_out=50),
-        ])
+        fake = FakeLLM(
+            [
+                ProviderError(
+                    "Rate limit reached. Please try again in 1.5s",
+                    status_code=429,
+                    retry_after_s=1.5,
+                ),
+                response("after the wait", tokens_in=100, tokens_out=50),
+            ]
+        )
         ledger = CostLedger(tmp_path / "ledger.db")
         gateway = make_gateway(tmp_path, fake)
         gateway.ledger = ledger
@@ -189,18 +204,24 @@ class TestRetry:
         assert ledger.turn_total("turn-1")["calls"] == 1
 
     def test_hint_above_the_ceiling_fails_over_instead_of_waiting(self, tmp_path, monkeypatch):
-        monkeypatch.setattr("src.l3_llm.gateway.time.sleep", lambda seconds: pytest.fail("no sleep"))
-        fake = FakeLLM([
-            ProviderError("try again in 52s", status_code=429, retry_after_s=52.0),
-            response("secondary took it"),
-        ])
+        monkeypatch.setattr(
+            "src.l3_llm.gateway.time.sleep", lambda seconds: pytest.fail("no sleep")
+        )
+        fake = FakeLLM(
+            [
+                ProviderError("try again in 52s", status_code=429, retry_after_s=52.0),
+                response("secondary took it"),
+            ]
+        )
         reply = make_gateway(tmp_path, fake).complete(messages())
 
         assert reply.text == "secondary took it"
         assert reply.usage.provider == "gemini"
 
     def test_rate_limit_without_a_hint_fails_over(self, tmp_path, monkeypatch):
-        monkeypatch.setattr("src.l3_llm.gateway.time.sleep", lambda seconds: pytest.fail("no sleep"))
+        monkeypatch.setattr(
+            "src.l3_llm.gateway.time.sleep", lambda seconds: pytest.fail("no sleep")
+        )
         fake = FakeLLM([ProviderError("throttled", status_code=429), response("next")])
         assert make_gateway(tmp_path, fake).complete(messages()).text == "next"
 
@@ -233,7 +254,9 @@ class TestCost:
 
     def test_ledger_sums_today_and_per_turn(self, tmp_path):
         ledger = CostLedger(tmp_path / "ledger.db")
-        fake = FakeLLM([response("a", tokens_in=10, tokens_out=10), response("b", tokens_in=20, tokens_out=10)])
+        fake = FakeLLM(
+            [response("a", tokens_in=10, tokens_out=10), response("b", tokens_in=20, tokens_out=10)]
+        )
         gateway = make_gateway(tmp_path, fake)
         gateway.ledger = ledger
 
@@ -257,7 +280,13 @@ class TestStream:
         def completion(**kwargs):
             if kwargs["model"].startswith("groq/"):
                 raise ProviderError("429", status_code=429)
-            return iter([chunk("Hello"), chunk(" there"), chunk(None, {"prompt_tokens": 4, "completion_tokens": 2})])
+            return iter(
+                [
+                    chunk("Hello"),
+                    chunk(" there"),
+                    chunk(None, {"prompt_tokens": 4, "completion_tokens": 2}),
+                ]
+            )
 
         gateway = make_gateway(tmp_path, completion)  # type: ignore[arg-type]
         tokens = list(gateway.stream(messages()))
@@ -291,6 +320,7 @@ class TestStream:
         def completion(**kwargs):
             calls.append(str(kwargs["model"]))
             if kwargs["model"].startswith("groq/"):
+
                 def broken() -> Iterator[SimpleNamespace]:
                     yield chunk("Half an answer")
                     raise ProviderError("connection dropped", status_code=500)
@@ -376,7 +406,16 @@ class TestProcessorTrace:
 class TestHealthStatus:
     def test_gateway_status_reports_chain_and_spend(self, tmp_path, monkeypatch):
         ledger = CostLedger(tmp_path / "ledger.db")
-        ledger.record(CallUsage(provider="groq", model="groq/x", tokens_in=10, tokens_out=5, cost_usd=0.25, priced=True))
+        ledger.record(
+            CallUsage(
+                provider="groq",
+                model="groq/x",
+                tokens_in=10,
+                tokens_out=5,
+                cost_usd=0.25,
+                priced=True,
+            )
+        )
         monkeypatch.setattr(gw, "get_ledger", lambda: ledger)
 
         status = gateway_status()

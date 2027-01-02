@@ -149,9 +149,10 @@ def test_sixty_goldens_are_collected():
 @pytest.mark.parametrize(("utterance", "route", "reason"), GOLDENS)
 def test_golden_route(conductor: Conductor, utterance: str, route: str, reason: ReasonCode):
     decision = conductor.decide(utterance)
-    assert (decision.route, decision.reason) == (route, reason), (
-        f"{utterance!r} -> {decision.route}/{decision.reason.value}"
-    )
+    assert (decision.route, decision.reason) == (
+        route,
+        reason,
+    ), f"{utterance!r} -> {decision.route}/{decision.reason.value}"
 
 
 def test_every_decision_carries_a_reason(conductor: Conductor):

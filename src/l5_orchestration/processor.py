@@ -51,7 +51,12 @@ _ASKED_TOPIC = re.compile(
 def _research_topic(text: str) -> str:
     """The subject of the last thing asked, without what was said on the way to it."""
     match = _ASKED_TOPIC.match(text.strip())
-    if not match or match["topic"].split()[0].lower().strip(".?!") in {"it", "that", "this", "them"}:
+    if not match or match["topic"].split()[0].lower().strip(".?!") in {
+        "it",
+        "that",
+        "this",
+        "them",
+    }:
         return text
     return match["topic"].strip()
 
@@ -240,7 +245,9 @@ class OrchestratorProcessor:
         turn_id = self._trace.turn_id if self._trace else ""
         pending = loop.run_in_executor(
             None,
-            lambda: worker.run(run_in_turn, turn_id, self.conductor.run, text, decision.route, **extra),
+            lambda: worker.run(
+                run_in_turn, turn_id, self.conductor.run, text, decision.route, **extra
+            ),
         )
         if self._trace is not None:
             with self._trace.timer(f"route.{decision.route}"):
@@ -276,7 +283,8 @@ class OrchestratorProcessor:
                 )
         self.last_artifact = payload.get("artifact")
         return str(
-            payload.get("final_output") or get_system_prompt("system_messages", "no_output_produced")
+            payload.get("final_output")
+            or get_system_prompt("system_messages", "no_output_produced")
         )
 
     # A research pass is a long task, so it gets a durable job row that a restart
@@ -605,9 +613,7 @@ class OrchestratorProcessor:
             query = decision.query or text
             if decision.reason is ReasonCode.RESEARCH_FOLLOWUP:
                 logger.info("Continuing research thread with alternate sources: %s", query)
-                output = await self._run_research(
-                    query, alternate=True, reason=decision.reason
-                )
+                output = await self._run_research(query, alternate=True, reason=decision.reason)
             elif decision.reason is ReasonCode.RESEARCH_REFINEMENT:
                 logger.info("Refining research thread %s with: %s", query, decision.focus)
                 output = await self._run_research(

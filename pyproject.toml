@@ -64,3 +64,7 @@ line-length = 100
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
+# Reminders and timers run on the user's wall clock, so naive local time is intended.
+ignore = ["DTZ001", "DTZ005", "DTZ006"]

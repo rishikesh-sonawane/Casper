@@ -52,7 +52,9 @@ def _passages(prefix: str, count: int = 2, url: str | None = None) -> list[Passa
 @pytest.fixture(autouse=True)
 def _no_save(monkeypatch, tmp_path):
     """Reports go to the temp dir, never into data/artifacts."""
-    monkeypatch.setattr(deep, "save_report", lambda markdown, query, directory=None: tmp_path / "r.md")
+    monkeypatch.setattr(
+        deep, "save_report", lambda markdown, query, directory=None: tmp_path / "r.md"
+    )
 
 
 class TestParseQuestions:
@@ -115,8 +117,12 @@ class TestNumbering:
 
     def test_a_shared_url_keeps_one_row(self):
         sections = [
-            deep.Section(question="a", passages=_passages("alpha", url="https://example.test/shared")),
-            deep.Section(question="b", passages=_passages("beta", url="https://example.test/shared")),
+            deep.Section(
+                question="a", passages=_passages("alpha", url="https://example.test/shared")
+            ),
+            deep.Section(
+                question="b", passages=_passages("beta", url="https://example.test/shared")
+            ),
         ]
         table = deep.number_sections(sections)
         assert len(table) == 1
@@ -143,7 +149,10 @@ class TestDeepResearch:
         report = self._run(
             monkeypatch,
             ["What is tea?", "How does tea work?"],
-            ["Tea is brewed from leaves [1]. It contains caffeine [2].", "Tea works by steeping [3]."],
+            [
+                "Tea is brewed from leaves [1]. It contains caffeine [2].",
+                "Tea works by steeping [3].",
+            ],
         )
         assert report.words > 0
         assert [section.cited for section in report.sections] == [True, True]

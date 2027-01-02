@@ -105,7 +105,9 @@ class STTEngine:
             # A turn ends soon after the last word; without this much quiet
             # Moonshine drops or mangles it. Silence is added, not waited for.
             tail_s = float(get_setting("audio", "stt_tail_s", default=0.8))
-            self._stream.add_audio([0.0] * int(self.sample_rate * tail_s), sample_rate=self.sample_rate)
+            self._stream.add_audio(
+                [0.0] * int(self.sample_rate * tail_s), sample_rate=self.sample_rate
+            )
             self._stream.stop()
             try:
                 transcript = self._stream.update_transcription()

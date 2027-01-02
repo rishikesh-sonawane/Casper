@@ -20,6 +20,7 @@ class _Pipe:
 
 def _finish(monkeypatch, heard: str, speech_frames: int) -> tuple[str, int]:
     asked: list[bytes] = []
+
     def backup(pcm: bytes) -> str:
         asked.append(pcm)
         return "hey kasper"

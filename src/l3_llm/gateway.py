@@ -151,9 +151,7 @@ def chain_entries(
             continue
         seen.add(name)
         if name == "ollama":
-            local_model = str(
-                get_setting("models", "supervisor", "name", default="qwen3:8b")
-            )
+            local_model = str(get_setting("models", "supervisor", "name", default="qwen3:8b"))
             base_url = str(
                 get_setting(
                     "llm",
@@ -253,7 +251,7 @@ class CostLedger:
                 " FROM llm_usage WHERE day = ?",
                 (target,),
             ).fetchone()
-        calls, tokens_in, tokens_out, cost, priced = (row or (0, 0, 0, 0, 0))
+        calls, tokens_in, tokens_out, cost, priced = row or (0, 0, 0, 0, 0)
         return {
             "day": target,
             "calls": int(calls),
@@ -274,7 +272,7 @@ class CostLedger:
                 " COALESCE(SUM(cost_usd), 0) FROM llm_usage WHERE turn_id = ?",
                 (turn_id,),
             ).fetchone()
-        calls, tokens_in, tokens_out, cost = (row or (0, 0, 0, 0))
+        calls, tokens_in, tokens_out, cost = row or (0, 0, 0, 0)
         return {
             "calls": int(calls),
             "tokens_in": int(tokens_in),

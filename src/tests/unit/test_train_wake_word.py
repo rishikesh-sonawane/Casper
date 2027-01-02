@@ -99,7 +99,9 @@ def test_default_config_has_all_openwakeword_keys():
     config = build_config()
     assert set(_REQUIRED_KEYS) <= set(config)
     assert config["target_phrase"] == ["hey casper"]
-    assert Path(config["piper_sample_generator_path"]) == _ROOT / "vendor" / "piper-sample-generator"
+    assert (
+        Path(config["piper_sample_generator_path"]) == _ROOT / "vendor" / "piper-sample-generator"
+    )
     assert Path(config["rir_paths"][0]) == _ROOT / "data" / "wake_training" / "rir"
     assert Path(config["background_paths"][0]) == _ROOT / "data" / "wake_training" / "background"
     assert model_output_path(config) == _ROOT / "models" / "wake" / "hey_casper.onnx"

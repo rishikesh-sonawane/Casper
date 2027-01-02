@@ -101,7 +101,9 @@ class TurnTrace:
     deadline_hit: bool = False
     started_at: float = field(default_factory=time.monotonic)
 
-    def add_step(self, name: str, duration_ms: float, *, status: str = "ok", detail: str = "") -> None:
+    def add_step(
+        self, name: str, duration_ms: float, *, status: str = "ok", detail: str = ""
+    ) -> None:
         self.steps.append(TraceStep(name, duration_ms, status, detail))
 
     @contextmanager

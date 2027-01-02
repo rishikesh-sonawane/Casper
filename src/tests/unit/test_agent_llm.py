@@ -185,7 +185,9 @@ class TestAgentWiring:
         monkeypatch.setattr(
             "src.l6_agents.research_agent.get_setting",
             lambda *keys, default=None: (
-                False if keys[:2] == ("research", "pipeline") else real_setting(*keys, default=default)
+                False
+                if keys[:2] == ("research", "pipeline")
+                else real_setting(*keys, default=default)
             ),
         )
         agent = ResearchAgent(llm=_FakeAgentLLM("A short research brief."))

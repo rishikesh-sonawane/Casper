@@ -159,7 +159,9 @@ def _change_fact(target: _Fact, text: str | None) -> bool:
 def _reminder_items() -> list[dict[str, object]]:
     """Ring what is due, then everything waiting or ringing."""
     for due in reminders.due_now():  # each is returned once
-        threading.Thread(target=reminders.notify, args=(reminders.ringing_text(due),), daemon=True).start()
+        threading.Thread(
+            target=reminders.notify, args=(reminders.ringing_text(due),), daemon=True
+        ).start()
     items = []
     for reminder in reminders.ReminderStore().all():
         item = reminder.public()
@@ -175,9 +177,13 @@ async def _push_reminders() -> None:
     speaker = next(reversed(_clients), None)
     for key, (websocket, sent) in list(_clients.items()):
         # Every open page shows a reminder; one of them says it, or they echo.
-        items = ringing if key == speaker else [
-            {name: value for name, value in item.items() if name != "say"} for item in ringing
-        ]
+        items = (
+            ringing
+            if key == speaker
+            else [
+                {name: value for name, value in item.items() if name != "say"} for item in ringing
+            ]
+        )
         if items == sent:
             continue
         _clients[key] = (websocket, items)
@@ -218,9 +224,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
         """Available TTS voices (B4) for the settings UI, per active provider."""
         tts = get_pipeline().tts
         available = list(getattr(tts, "list_voices", list)())
-        provider = str(
-            getattr(tts, "active_provider", None) or getattr(tts, "provider", "kokoro")
-        )
+        provider = str(getattr(tts, "active_provider", None) or getattr(tts, "provider", "kokoro"))
         shortlist = get_setting("audio", "voice_shortlist", default={}) or {}
         if isinstance(shortlist, dict):
             configured = list(shortlist.get(provider, []))
@@ -901,7 +905,9 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         await _attach_document(websocket, payload)
     elif msg_type == "conversation":
         # A new chat, or a saved one the user reopened.
-        current_session().restart(payload.get("turns"), keep_document=bool(payload.get("keep_document")))
+        current_session().restart(
+            payload.get("turns"), keep_document=bool(payload.get("keep_document"))
+        )
     elif msg_type == "always_on":
         key = id(websocket)
         # Nothing heard before this belongs to the next question.
@@ -942,9 +948,7 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
             session = _sessions.get(key)
             if session is None:
                 conversation = current_session()
-                session = _sessions[key] = VoiceSession(
-                    pipe, earlier=conversation.unfinished_audio
-                )
+                session = _sessions[key] = VoiceSession(pipe, earlier=conversation.unfinished_audio)
                 conversation.unfinished_audio = b""
                 if conversation.unfinished_text:
                     # The VAD hears this audio a second time and may score it a

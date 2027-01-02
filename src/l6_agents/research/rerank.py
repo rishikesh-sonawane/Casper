@@ -40,7 +40,9 @@ class Reranker:
         idle_unload_s: float | None = None,
         scorer: Scorer | None = None,
     ) -> None:
-        self.model_name = str(model_name or _setting("model", default="cross-encoder/ms-marco-MiniLM-L-6-v2"))
+        self.model_name = str(
+            model_name or _setting("model", default="cross-encoder/ms-marco-MiniLM-L-6-v2")
+        )
         self.idle_unload_s = float(
             idle_unload_s if idle_unload_s is not None else _setting("idle_unload_s", default=300)
         )

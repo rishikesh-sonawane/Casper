@@ -14,7 +14,13 @@ def _fresh_cache():
 
 def test_sky_words():
     assert [briefing.sky(c) for c in (0, 2, 48, 55, 65, 82, 99)] == [
-        "clear", "partly cloudy", "foggy", "drizzle", "rain", "showers", "thunderstorms",
+        "clear",
+        "partly cloudy",
+        "foggy",
+        "drizzle",
+        "rain",
+        "showers",
+        "thunderstorms",
     ]
 
 
