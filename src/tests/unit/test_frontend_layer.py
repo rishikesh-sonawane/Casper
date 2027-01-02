@@ -187,7 +187,7 @@ def client(dist: Any, tts: _FakeTTS, monkeypatch: pytest.MonkeyPatch) -> TestCli
     monkeypatch.setattr(pipe, "stt", type("_STT", (), {"loaded": False})())
     monkeypatch.setattr(webui_server, "_pipeline", pipe)
     monkeypatch.setattr(webui_server, "read_user_name", lambda: "Rishi")
-    return TestClient(webui_server.create_app(pipeline=pipe))
+    return TestClient(webui_server.create_app(pipeline=pipe), base_url="http://localhost:8000")
 
 
 class TestHealthEndpoint:
@@ -251,7 +251,9 @@ class TestTtsEndpoint:
         pipe = VoicePipeline(processor=None)
         monkeypatch.setattr(pipe, "tts", _FakeTTS(audio=b""))
         monkeypatch.setattr(webui_server, "_pipeline", pipe)
-        client = TestClient(webui_server.create_app(pipeline=pipe))
+        client = TestClient(
+            webui_server.create_app(pipeline=pipe), base_url="http://localhost:8000"
+        )
         assert client.post("/tts", json={"text": "hi"}).status_code == 503
 
 

@@ -4,6 +4,17 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+- **Memory limit for generated code (2027-01-02)**: on macOS the kernel's cap was set to 512 GB instead of 2 GB. It now holds at 2 GB per script process, alongside the existing monitor for the whole group.
+- **"Hey Casper, what time is it?" in one breath (2027-01-02)**: the question is kept and answered. "Hey Casp", as some accents are transcribed, also wakes Casper.
+- **A broken `settings.local.yaml` (2027-01-02)**: no longer stops Casper. The unusable part is ignored and named on the Settings page; if it mentioned Ollama, only local models are used until it is fixed.
+- **"Quit smoking tips", "close the deal" (2027-01-02)**: no longer treated as app commands.
+- **New installs crashed on speech (2027-01-02)**: torch 2.16 dropped a call that Silero VAD uses; torch is now held below 2.14.
+- **Asking about a "code" (2027-01-02)**: "area code", "dress code" or "my code word is ..." no longer starts the coding agent.
+- **Turning local-only off (2027-01-02)**: Casper stayed on local models. The page now shows who will answer, and saves that.
+- **Long script output (2027-01-02)**: cut to 4000 characters (`sandbox.max_output_chars`).
+- **Other sites (2027-01-02)**: `/health`, `/tts` and `/artifacts` refuse requests made under another site's name.
+
 ### Added
 - **Settings page (2027-01-02)**: how Casper addresses you, your city, the voice, and who answers chat, code and research, including local models only. Saved to `config/settings.local.yaml`; restart to apply.
 

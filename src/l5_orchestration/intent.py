@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from src.l4_router.pattern_matcher import PatternMatcher
+from src.l4_router.pattern_matcher import PatternMatcher, app_name
 from src.l5_orchestration import briefing, documents
 from src.l5_orchestration.session import current_session
 from src.shared.logging_config import get_logger
@@ -169,7 +169,7 @@ def execute_direct(text: str) -> str:
             output = _clock_response(text)
         elif pattern in ("open_app", "quit_app"):
             parts = text.split(None, 1)
-            app = sanitize_app_name(parts[1]) if len(parts) > 1 else ""
+            app = sanitize_app_name(app_name(parts[1])) if len(parts) > 1 else ""
             if not app:
                 output = get_system_prompt("system_messages", "app_prompt").format(
                     action="open" if pattern == "open_app" else "quit"

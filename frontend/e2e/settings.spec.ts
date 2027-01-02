@@ -4,6 +4,7 @@ test('choices are saved, and a failed save is not shown as saved', async ({ page
   let choices = {
     address: '', city: '', voice: 'Aiden', chat: 'gemini', coding: 'gemini', research: 'gemini', local_only: false,
     voices: ['Aiden', 'Vivian'],
+    defaults: { chat: 'gemini', coding: 'gemini', research: 'gemini' },
     providers: [{ name: 'gemini', ready: true }, { name: 'groq', ready: false }, { name: 'ollama', ready: true }],
   }
   let broken = false
@@ -27,6 +28,9 @@ test('choices are saved, and a failed save is not shown as saved', async ({ page
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Restart Casper' })).toBeVisible()
   expect(choices).toMatchObject({ address: 'boss', city: 'Pune', voice: 'Vivian', local_only: true })
+
+  await page.getByLabel('Use only models on this Mac').uncheck()
+  await expect(page.getByLabel('Research')).toHaveValue('gemini')
 
   broken = true
   await page.getByLabel('What Casper calls you').fill('chief')

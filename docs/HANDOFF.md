@@ -33,7 +33,11 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Last full checks**: 2027-01-01: 21:36 pytest (unit + integration), ruff and mypy passed on the latest code; 31 frontend tests, the build and 35 browser tests passed at 20:46 (no frontend change since).
 
-**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is back on** (2027-01-02, left to Claude's judgement by the user): unit tests only, 20 minute limit; integration tests load real speech models and run on the Mac.
+**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is on** (2027-01-02, the user's choice). It first failed 3 of 1166: a test needed a real Google key, torch 2.16 breaks Silero VAD (pinned below 2.14), and `test_memory_bomb_is_stopped` died with SIGTRAP. The last one led to a real fault: the sandbox's kernel memory cap was doubled until macOS accepted it, 512 GB for a 2 GB limit. It is now set from inside the script's process, 2 GB above what macOS counts as used, and the parent's monitor stays as the second limit. **Never loosen either to pass a test**: the user puts this Mac first.
+
+**Open from the 2027-01-02 testing**:
+- Sandboxed code can read files outside the home and project folders (for example `/tmp`); home, the project, network and writes are blocked.
+- A reload starts a new chat; the old one is in History.
 
 **Memory use**: the server alone is 3.7 GB, peak 4.2 GB (`footprint -p`, Qwen3 loaded), without browser, Docker or Ollama.
 
@@ -59,7 +63,6 @@ The user asked to be told to post once all of these are true, and not before.
 ## Next steps
 
 **Full live test (2027-01-02 afternoon, isolated copy, stand-in `osascript`)**: quality 44/48 on `gpt-oss-20b`; every feature driven on Google; the real page driven in Chrome with the user's recording as the microphone. Still open:
-- "Hey Casper, <question>" in one breath loses the question (wait for the chime). The README says "Say Hey Casper, ask".
 - "Hey Casper" said over the opening greeting was missed once.
 - "What is my X called?" is answered only from stored memory, not from earlier turns of the chat.
 - Groq `gpt-oss-20b` failed the one coding case ("Tool choice is none, but model called a tool").

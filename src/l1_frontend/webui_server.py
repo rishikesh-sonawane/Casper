@@ -253,7 +253,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             curated = configured
         return {"voices": curated or available, "provider": provider}
 
-    @app.get("/health")
+    @app.get("/health", dependencies=[Depends(_own_page_only)])
     async def health() -> dict[str, object]:
         """Liveness + dependency readiness for the sidebar."""
         import httpx
@@ -301,7 +301,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             },
         }
 
-    @app.post("/tts")
+    @app.post("/tts", dependencies=[Depends(_own_page_only)])
     async def synthesize_text(payload: dict[str, object]) -> dict[str, object]:
         """Synthesize a short one-shot line (used for the startup greeting)."""
         text = str(payload.get("text", "")).strip()
@@ -392,12 +392,12 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="fact not found")
         return {"forgotten": target.fact}
 
-    @app.get("/artifacts/history")
+    @app.get("/artifacts/history", dependencies=[Depends(_own_page_only)])
     async def artifact_history() -> dict[str, object]:
         """Recent generated scripts with run outcomes."""
         return {"artifacts": get_artifact_store().history()}
 
-    @app.get("/artifacts/{name}")
+    @app.get("/artifacts/{name}", dependencies=[Depends(_own_page_only)])
     async def artifact_file(name: str) -> FileResponse:
         """Download a generated script recorded in the run history."""
         path = get_artifact_store().path_for(name)
@@ -960,11 +960,18 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         pcm = base64.b64decode(payload.get("pcm", ""))
         if payload.get("mode") == "wake":
             listener = _wake_sessions.get(id(websocket))
-            if listener is not None and await asyncio.to_thread(listener.add_pcm, pcm):
+            if listener is None:
+                return
+            # Once woken, audio the page sent before it heard so is part of the question.
+            if not listener.triggered:
+                if not await asyncio.to_thread(listener.add_pcm, pcm):
+                    return
                 follow_up_s = float(get_setting("wake_word", "follow_up_s", default=8))
                 await _send(websocket, {"type": "wake", "follow_up_s": follow_up_s})
                 await _send(websocket, {"type": MessageType.STATUS.value, "state": "listening"})
-            return
+                pcm = listener.question
+                if not pcm:
+                    return
         if payload.get("final", True) is False:
             # Streaming chunks: partial transcripts + VAD endpointing.
             key = id(websocket)

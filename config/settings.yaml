@@ -290,7 +290,7 @@ wake_word:
   # "words": short utterances are transcribed on this Mac and matched against
   # `phrases`; no training needed. "model": openWakeWord (set `model_path`).
   engine: "words"
-  phrases: ["hey casper", "hey caspar", "hey kasper", "hey caspa", "hay casper", "he casper", "he caspar"]  # spellings the transcriber uses
+  phrases: ["hey casper", "hey caspar", "hey kasper", "hey caspa", "hey casp", "hay casper", "he casper", "he caspar"]  # spellings the transcriber uses
   retry_peak: 8000   # a missed utterance is heard once more at this volume
   # Seconds of quiet after a reply in which a follow-up needs no wake phrase;
   # then Casper waits for the phrase again. 0 keeps listening until switched off.
@@ -400,6 +400,7 @@ llm:
       timeout_s: 90
 
 sandbox:
+  max_output_chars: 4000
   execution_root: sandbox/execution_space
   temp_scripts_root: sandbox/execution_space/temp_scripts
   logs_root: sandbox/logs
@@ -771,10 +772,10 @@ routing:
     look up: research
     find out: research
     coding: coding
-    code: coding
     script: coding
     python program: coding
     python function: coding
+    python code: coding
     in python: coding
     using python: coding
     write a program: coding

@@ -12,6 +12,8 @@ from __future__ import annotations
 import subprocess
 from typing import Any
 
+import pytest
+
 from src.l5_orchestration import intent
 
 
@@ -152,7 +154,7 @@ class TestDirectExecuteRobustness:
         """AppleScript injection safety: no raw double-quotes from user text."""
         captured: list[list[str]] = []
         monkeypatch.setattr("src.l4_router.direct_executor.subprocess.run", _capture_ok(captured))
-        intent.execute_direct('open say "hi" to me')
+        intent.execute_direct('open the say "hi" to me app')
         assert captured
         script = captured[0][-1]
         # The AppleScript source is the last argv element passed to osascript -e
@@ -160,3 +162,24 @@ class TestDirectExecuteRobustness:
         # inside the application name (only our own delimiters may).
         assert script.count('"') % 2 == 0, f"unbalanced quotes in: {script}"
         assert "say hi to me" in script or "say  hi to me" in script
+
+
+@pytest.mark.parametrize(
+    ("text", "app"),
+    [
+        ("open visual studio code", True),
+        ("open the calculator, please", True),
+        ("open photoshop", True),
+        ("open the blender app", True),
+        ("quit smoking tips", False),
+        ("quit smoking", False),
+        ("close the deal, any tips?", False),
+        ("launch dates of Apollo missions", False),
+    ],
+)
+def test_only_an_app_is_opened_or_quit(monkeypatch, text, app):
+    from src.l4_router import pattern_matcher
+
+    installed = {"visual studio code", "calculator"}
+    monkeypatch.setattr(pattern_matcher, "_installed", lambda name: name.lower() in installed)
+    assert (pattern_matcher.PatternMatcher().match(text) is not None) == app

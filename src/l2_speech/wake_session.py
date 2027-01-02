@@ -27,6 +27,12 @@ class WakeSession:
         self.detector = detector
         self._buffer = bytearray()
         self._triggered = False
+        # What was asked in the same breath as the wake phrase, if anything.
+        self.question = b""
+
+    @property
+    def triggered(self) -> bool:
+        return self._triggered
 
     def prepare(self) -> bool:
         """Load the detector if needed; False means no wake word can be heard."""
@@ -56,6 +62,9 @@ class WakeSession:
                 logger.warning("Wake word inference failed: %s", exc)
         if triggered:
             self._triggered = True
+            self.question = getattr(self.detector, "question", b"")
+            if self.question:
+                self.question += bytes(self._buffer)
             self._buffer.clear()
             logger.info("Wake word detected")
         return triggered

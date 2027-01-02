@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import pytest
 import yaml
 
 from src.shared import preferences, utils
@@ -67,3 +68,43 @@ def test_the_voice_is_listed_once_whatever_its_case():
 def test_keys_are_never_returned(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_secret")
     assert "gsk_secret" not in str(preferences.read())
+
+
+@pytest.mark.parametrize("coding", ["gemini", "ollama"])
+def test_turning_local_only_off_saves_what_the_page_shows(coding):
+    preferences.save({**CHOICES, "local_only": True})
+    shown = {**preferences.read()["defaults"], "coding": coding}
+    preferences.save({**preferences.read(), **shown, "local_only": False})
+    after = preferences.read()
+    assert {k: after[k] for k in shown} == shown and not after["local_only"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["ui: [unclosed\n", "hello\n", "- a\n", "ui: 5\n", "ports:\n  backend: abc\n", "", "ui:\n"],
+)
+def test_a_broken_file_never_stops_casper(text):
+    utils.local_settings_path().write_text(text)
+    shared = utils.load_yaml(utils.project_path("config", "settings.yaml"))
+    settings = utils.load_settings()
+    assert settings["ports"] == shared["ports"] and settings["llm"] == shared["llm"]
+    assert bool(preferences.read()["problem"]) == (text not in ("", "ui:\n"))
+
+
+def test_one_mistake_does_not_lose_the_other_settings():
+    utils.local_settings_path().write_text("ui: 5\nbriefing:\n  city: Pune\n")
+    assert preferences.read()["city"] == "Pune"
+    assert "ui" in preferences.read()["problem"]
+
+
+@pytest.mark.parametrize(
+    "text", ["llm:\n  provider: ollama\n fallback_chain: [ollama\n", "llm: ollama\n"]
+)
+def test_a_broken_local_only_file_never_goes_online(text):
+    path = utils.local_settings_path()
+    path.write_text(text)
+    assert preferences.read()["local_only"]
+    preferences.save({**preferences.read(), "city": "Pune"})
+    after = preferences.read()
+    assert after["local_only"] and after["city"] == "Pune" and not after["problem"]
+    assert path.with_name(path.name + ".broken").read_text() == text

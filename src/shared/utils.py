@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Any, cast
@@ -77,11 +78,71 @@ def settings() -> dict[str, Any]:
     return _SETTINGS
 
 
+def _usable(base: dict[str, Any], over: dict[str, Any], bad: dict[str, Any], at: str = "") -> Any:
+    """``over`` without the values the shared file shows to be the wrong kind; those go in ``bad``."""
+
+    def kind(value: Any) -> str:
+        if isinstance(value, bool):
+            return "yes/no"
+        if isinstance(value, int | float):
+            return "number"
+        if isinstance(value, dict):
+            return "section"
+        return "list" if isinstance(value, list) else "text"
+
+    good: dict[str, Any] = {}
+    for key, value in over.items():
+        expected = base.get(key)
+        wrong = expected is not None and value is not None and kind(value) != kind(expected)
+        if wrong and not (kind(expected) == "text" and kind(value) in ("number", "yes/no")):
+            bad[f"{at}{key}"] = value
+        elif isinstance(value, dict) and isinstance(expected, dict):
+            good[key] = _usable(expected, value, bad, f"{at}{key}.")
+        else:
+            good[key] = value
+    return good
+
+
+def load_local_settings() -> tuple[dict[str, Any], str]:
+    """The user's own file, and what is wrong with it ("" if nothing).
+
+    A mistake in it never stops Casper: the unusable part is left out.
+    """
+    path = local_settings_path()
+    if not path.exists():
+        return {}, ""
+    shared = load_yaml(project_path("config", "settings.yaml"))
+    lost, local, problem = "", {}, ""
+    try:
+        lost = path.read_text(encoding="utf-8", errors="replace")
+        raw = yaml.safe_load(lost)
+        if raw is not None and not isinstance(raw, dict):
+            raise ValueError("it is not a list of settings")
+    except (yaml.YAMLError, ValueError, OSError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f"line {mark.line + 1}" if mark else str(exc)
+        problem = f"{path.name} could not be read ({where}), so your settings are not in use."
+    else:
+        bad: dict[str, Any] = {}
+        local = _usable(shared, raw or {}, bad)
+        lost = str(bad)
+        if bad:
+            problem = f"{path.name} has a mistake, so this is not in use: {', '.join(bad)}."
+    if problem and "ollama" in lost.lower():
+        # They may have asked to keep everything on this Mac: never go online by mistake.
+        jobs = {job: {"provider": "ollama", "model": ""} for job in shared["llm"]["agents"]}
+        here = {"provider": "ollama", "fallback_chain": ["ollama"], "agents": jobs}
+        local["llm"] = _merge(local.get("llm") or {}, here)
+        problem += " Only models on this Mac are used until it is fixed."
+    return local, problem
+
+
 def load_settings() -> dict[str, Any]:
     """Both files read afresh: what the next start will use."""
-    merged = load_yaml(project_path("config", "settings.yaml"))
-    local = local_settings_path()
-    return _merge(merged, load_yaml(local) or {}) if local.exists() else merged
+    local, problem = load_local_settings()
+    if problem:
+        logging.getLogger("casper.shared.settings").warning(problem)
+    return _merge(load_yaml(project_path("config", "settings.yaml")), local)
 
 
 def get_setting(*keys: str, default: Any = None) -> Any:

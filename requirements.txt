@@ -57,7 +57,8 @@ trafilatura>=1.12
 transformers>=4.44
 spacy>=3.7
 # English model: python -m spacy download en_core_web_sm
-torch>=2.3
+# 2.16 dropped torch.jit.load, which silero-vad uses; 2.13 is the newest tried here.
+torch>=2.3,<2.14
 
 # System / observability
 psutil>=6.0

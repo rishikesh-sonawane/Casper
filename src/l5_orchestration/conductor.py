@@ -122,6 +122,16 @@ _ABOUT_DOCUMENT = re.compile(
 )
 
 
+# "code" alone is not a request: dress codes, area codes, "my code word is apple".
+_CODE_REQUEST = re.compile(
+    r"\b(?:write|fix|debug|run|explain|review|refactor|test|generate|give|show|optimi[sz]e"
+    r"|improve|check)\s+(?:(?:me|us|this|that|the|my|some|a|an|following|above|simple|short"
+    r"|sample|python|javascript|typescript|html|css|sql|java|swift|shell|bash)\s+){0,3}"
+    r"code\b(?!\s+words?\b)"
+    r"|(?:^|\bcan you\s+|\bplease\s+|\bhelp me\s+)code\s+(?:a|an|up)\b"
+    r"|\bcode\s+me\b|\bwhat does this code\b",
+    re.IGNORECASE,
+)
 _ASKS_FOR_ACTION = re.compile(
     r"\s*(?:(?:please|can you|could you|will you)\s+)*"
     r"(?:remember|forget|note|add|save|delete|open|write|create|code|build|run|search|google)\b",
@@ -228,6 +238,9 @@ class ModelRouter:
         mapping = get_setting("routing", "keyword_map", default={}) or {}
         lowered = (text or "").lower()
         for key, route in mapping.items():
+            # Checked where the coding words start, so the keywords above still win.
+            if route == "coding" and _CODE_REQUEST.search(lowered):
+                return Decision("coding", ReasonCode.KEYWORD_FALLBACK)
             if re.search(rf"\b{re.escape(str(key).lower())}(?:s|ing)?\b", lowered):
                 return Decision(str(route), ReasonCode.KEYWORD_FALLBACK)
         return Decision("chat", ReasonCode.KEYWORD_FALLBACK)

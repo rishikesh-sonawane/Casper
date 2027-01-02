@@ -99,6 +99,7 @@ class TestAgentConfig:
             return _FakeResponse({"choices": [{"message": {"content": "print('hi')"}}]})
 
         monkeypatch.setattr("src.l3_llm.agent_llm.get_setting", fake_setting)
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
         llm = AgentLLM("coding")
         assert llm.gateway is None
         assert llm._client is not None

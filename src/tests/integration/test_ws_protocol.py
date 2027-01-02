@@ -41,7 +41,7 @@ class _FakeTTS:
 def _client(pipeline: VoicePipeline | None = None) -> TestClient:
     if pipeline is None:
         pipeline = VoicePipeline(processor=_echo_processor, tts=_FakeTTS())
-    return TestClient(create_app(pipeline=pipeline))
+    return TestClient(create_app(pipeline=pipeline), base_url="http://localhost:8000")
 
 
 class TestWebSocketProtocol:
@@ -536,6 +536,10 @@ class TestMemoryEndpoints:
         assert (
             client.put("/settings", json={**chosen, "address": "boss"}).json()["address"] == "boss"
         )
+
+    @pytest.mark.parametrize("path", ["/health", "/artifacts/history", "/artifacts/a.py"])
+    def test_other_hosts_cannot_read(self, path):
+        assert self._own_client().get(path, headers={"host": "evil.example"}).status_code == 403
 
     def test_the_calendar_is_not_shown_to_other_sites(self):
         client = self._own_client()

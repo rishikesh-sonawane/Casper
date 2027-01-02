@@ -57,3 +57,30 @@ def test_it_can_wake_twice():
     detector = SpokenWakeDetector(lambda _: "hey casper", Vad())
     once = LOUD * 20 + QUIET * 20
     assert [detector.process_frame(once), detector.process_frame(once)] == [True, True]
+
+
+@pytest.mark.parametrize(
+    ("said", "asked"), [("Hey Casper, what time is it?", True), ("Hey, Casper.", False)]
+)
+def test_a_question_in_the_same_breath_is_kept(said, asked):
+    from src.l2_speech.wake_session import WakeSession
+
+    session = WakeSession(SpokenWakeDetector(lambda _: said, Vad()))
+    audio = LOUD * 25 + QUIET * 20
+    assert session.add_pcm(audio)
+    assert session.question == (audio if asked else b"")
+
+
+@pytest.mark.parametrize(
+    ("heard", "kept"),
+    [
+        ("Hey, Casper, what time is it?", "what time is it?"),
+        ("Hey Casper.", "Hey Casper."),
+        ("Casper is a ghost", "Casper is a ghost"),
+        ("hey caspers are fun", "hey caspers are fun"),
+    ],
+)
+def test_the_phrase_is_not_part_of_the_question(heard, kept):
+    from src.l2_speech.voice_session import drop_wake_phrase
+
+    assert drop_wake_phrase(heard) == kept
