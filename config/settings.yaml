@@ -400,6 +400,7 @@ llm:
       timeout_s: 90
 
 sandbox:
+  max_output_chars: 4000
   execution_root: sandbox/execution_space
   temp_scripts_root: sandbox/execution_space/temp_scripts
   logs_root: sandbox/logs
@@ -771,10 +772,10 @@ routing:
     look up: research
     find out: research
     coding: coding
-    code: coding
     script: coding
     python program: coding
     python function: coding
+    python code: coding
     in python: coding
     using python: coding
     write a program: coding

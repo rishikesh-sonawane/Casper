@@ -13,6 +13,7 @@ interface Choices {
 }
 
 interface Loaded extends Choices {
+  defaults: Pick<Choices, 'chat' | 'coding' | 'research'>
   voices: string[]
   providers: { name: string; ready: boolean }[]
 }
@@ -60,13 +61,14 @@ export function PreferencesForm() {
   const save = async (event: FormEvent) => {
     event.preventDefault()
     try {
-      const { providers: _, voices: __, ...body } = choices
+      const { providers: _, voices: __, defaults: ___, ...body } = choices
       const response = await fetch('/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
       if (!response.ok) throw new Error(String(response.status))
+      setChoices(await response.json()) // what was saved can differ from what was picked
       setResult('saved')
     } catch {
       setResult('failed')
@@ -92,7 +94,7 @@ export function PreferencesForm() {
       </Section>
       <Section title="Who answers" note="Ollama runs on this Mac; the others are online services and need a key in the .env file. Weather and web search are always online. Ollama and its models must be installed first (docs/SETUP.md).">
         <Field label="Use only models on this Mac">
-          <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={choices.local_only} onChange={(e) => set({ local_only: e.target.checked })} />
+          <input type="checkbox" className="size-5 accent-[var(--color-accent)]" checked={choices.local_only} onChange={(e) => set({ local_only: e.target.checked, ...(e.target.checked ? {} : choices.defaults) })} />
         </Field>
         {JOBS.map(([job, label]) => (
           <Field key={job} label={label}>

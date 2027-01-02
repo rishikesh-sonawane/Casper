@@ -44,7 +44,7 @@ class TestSandboxExecutor:
         code, _, err = SandboxExecutor(timeout_s=20, max_addr_bytes=200 * 1024**2).execute(bomb)
 
         assert code != 0
-        assert "memory" in err.lower()
+        assert "memory" in err.lower(), f"exit code {code}, stderr {err!r}"
 
     def test_execute_timeout(self, sandbox_executor):
         sandbox_executor.timeout_s = 1
@@ -81,3 +81,10 @@ class TestCuratedSitePackages:
         SandboxExecutor().execute("print(1)")
         assert "-c" in calls[0]
         assert "sys.path.append" in calls[0][calls[0].index("-c") + 1]
+
+
+def test_script_output_is_cut_to_the_limit():
+    from src.l6_agents.coding_agent.executor import SandboxExecutor
+
+    code, out, _ = SandboxExecutor(timeout_s=20).execute("print('x' * 100_000)")
+    assert code == 0 and len(out) == 4000

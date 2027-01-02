@@ -4,6 +4,13 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Fixed
+- **New installs crashed on speech (2027-01-02)**: torch 2.16 dropped a call that Silero VAD uses; torch is now held below 2.14.
+- **Asking about a "code" (2027-01-02)**: "area code", "dress code" or "my code word is ..." no longer starts the coding agent.
+- **Turning local-only off (2027-01-02)**: Casper stayed on local models. The page now shows who will answer, and saves that.
+- **Long script output (2027-01-02)**: cut to 4000 characters (`sandbox.max_output_chars`).
+- **Other sites (2027-01-02)**: `/health`, `/tts` and `/artifacts` refuse requests made under another site's name.
+
 ### Added
 - **Settings page (2027-01-02)**: how Casper addresses you, your city, the voice, and who answers chat, code and research, including local models only. Saved to `config/settings.local.yaml`; restart to apply.
 

@@ -167,7 +167,10 @@ class SandboxExecutor:
                 start_new_session=True,
                 preexec_fn=self._limits,  # noqa: PLW1509 — child is exec'd immediately
             )
-            return self._wait(proc)
+            returncode, stdout, stderr = self._wait(proc)
+            # Output goes into the reply, memory and the model's context.
+            limit = int(get_setting("sandbox", "max_output_chars", default=4000))
+            return returncode, stdout[:limit], stderr[-limit:]
         finally:
             if os.path.exists(script_path):
                 os.remove(script_path)

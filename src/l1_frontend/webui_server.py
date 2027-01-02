@@ -253,7 +253,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             curated = configured
         return {"voices": curated or available, "provider": provider}
 
-    @app.get("/health")
+    @app.get("/health", dependencies=[Depends(_own_page_only)])
     async def health() -> dict[str, object]:
         """Liveness + dependency readiness for the sidebar."""
         import httpx
@@ -301,7 +301,7 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             },
         }
 
-    @app.post("/tts")
+    @app.post("/tts", dependencies=[Depends(_own_page_only)])
     async def synthesize_text(payload: dict[str, object]) -> dict[str, object]:
         """Synthesize a short one-shot line (used for the startup greeting)."""
         text = str(payload.get("text", "")).strip()
@@ -392,12 +392,12 @@ def create_app(pipeline: VoicePipeline | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="fact not found")
         return {"forgotten": target.fact}
 
-    @app.get("/artifacts/history")
+    @app.get("/artifacts/history", dependencies=[Depends(_own_page_only)])
     async def artifact_history() -> dict[str, object]:
         """Recent generated scripts with run outcomes."""
         return {"artifacts": get_artifact_store().history()}
 
-    @app.get("/artifacts/{name}")
+    @app.get("/artifacts/{name}", dependencies=[Depends(_own_page_only)])
     async def artifact_file(name: str) -> FileResponse:
         """Download a generated script recorded in the run history."""
         path = get_artifact_store().path_for(name)

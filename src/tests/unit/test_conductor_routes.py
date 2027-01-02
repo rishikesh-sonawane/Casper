@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from src.l5_orchestration import intent
-from src.l5_orchestration.conductor import Conductor, ReasonCode
+from src.l5_orchestration.conductor import Conductor, ModelRouter, ReasonCode
 from src.l5_orchestration.session import new_session, session_scope
 from src.l7_memory.research_threads import ResearchThreadStore
 
@@ -256,3 +256,46 @@ def test_intent_module_still_owns_the_predicates():
 )
 def test_facts_said_in_passing(said: str, kept: bool) -> None:
     assert intent.is_quiet_fact(said) is kept
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Write code to rename my files",
+        "Fix this code for me",
+        "Explain this code",
+        "Run the following code",
+        "Give me the code",
+        "Code me a fibonacci function",
+        "code a calculator",
+        "can you code up a timer",
+        "write some JavaScript code",
+        "write HTML code for a login page",
+        "optimize this code",
+        "what does this code do?",
+    ],
+)
+def test_asking_for_code_goes_to_the_coding_agent(text):
+    assert ModelRouter.keyword_route(text).route == "coding"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "my code word is apple, what is two plus two?",
+        "what is the dress code for a wedding?",
+        "what's the area code for Mumbai?",
+        "explain the traffic code",
+        "write me a poem about code",
+        "what's the code to my garage?",
+        "the code that opens my locker",
+        "generate a QR code",
+        "give me the area code",
+    ],
+)
+def test_the_word_code_alone_is_not_a_coding_request(text):
+    assert ModelRouter.keyword_route(text).route == "chat"
+
+
+def test_research_about_code_is_still_research():
+    assert ModelRouter.keyword_route("research how to write code that scales").route == "research"

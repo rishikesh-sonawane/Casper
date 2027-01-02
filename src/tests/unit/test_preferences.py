@@ -2,6 +2,7 @@
 
 from typing import Any
 
+import pytest
 import yaml
 
 from src.shared import preferences, utils
@@ -67,3 +68,12 @@ def test_the_voice_is_listed_once_whatever_its_case():
 def test_keys_are_never_returned(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_secret")
     assert "gsk_secret" not in str(preferences.read())
+
+
+@pytest.mark.parametrize("coding", ["gemini", "ollama"])
+def test_turning_local_only_off_saves_what_the_page_shows(coding):
+    preferences.save({**CHOICES, "local_only": True})
+    shown = {**preferences.read()["defaults"], "coding": coding}
+    preferences.save({**preferences.read(), **shown, "local_only": False})
+    after = preferences.read()
+    assert {k: after[k] for k in shown} == shown and not after["local_only"]

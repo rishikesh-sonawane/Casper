@@ -25,6 +25,16 @@ def _ready(settings: dict[str, Any], provider: str) -> bool:
     return provider == "ollama" or bool(utils.get_env(name))
 
 
+def _answers(llm: dict[str, Any]) -> dict[str, str]:
+    """Who answers chat and each job."""
+    jobs = {job: llm["agents"][job].get("provider") or llm["provider"] for job in JOBS}
+    return {"chat": llm["provider"], **jobs}
+
+
+def _defaults() -> dict[str, Any]:
+    return utils.load_yaml(utils.project_path("config", "settings.yaml"))
+
+
 def read() -> dict[str, Any]:
     settings = utils.load_settings()
     llm = settings["llm"]
@@ -38,8 +48,9 @@ def read() -> dict[str, Any]:
         "address": str(settings["ui"].get("address_style") or ""),
         "city": str(settings["briefing"].get("city") or ""),
         "voice": str(voice or ""),
-        "chat": llm["provider"],
-        **{job: llm["agents"][job].get("provider") or llm["provider"] for job in JOBS},
+        **_answers(llm),
+        # What the page offers when local-only is unticked.
+        "defaults": _answers(_defaults()["llm"]),
         "local_only": list(llm.get("fallback_chain", [])) == ["ollama"]
         and {llm["provider"], *(llm["agents"][job].get("provider") for job in JOBS)} == {"ollama"},
         "voices": voices,
@@ -85,7 +96,14 @@ def save(choices: dict[str, Any]) -> None:
     if only_here:
         put(("llm", "fallback_chain"), ["ollama"])
     elif now["local_only"]:
-        (local.get("llm") or {}).pop("fallback_chain", None)
+        # Drop the local-only choices, then write below whatever the page shows.
+        llm = local.get("llm") or {}
+        llm.pop("fallback_chain", None)
+        llm.pop("provider", None)
+        for job in JOBS:
+            for key in ("provider", "model"):
+                (llm.get("agents", {}).get(job) or {}).pop(key, None)
+        now.update(_answers(_defaults()["llm"]))
     if wanted["chat"] != now["chat"]:
         put(("llm", "provider"), wanted["chat"])
     for job in JOBS:

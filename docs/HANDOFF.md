@@ -33,7 +33,13 @@ Casper works end to end on the Mac: talk or type, get a spoken or written reply.
 
 **Last full checks**: 2027-01-01: 21:36 pytest (unit + integration), ruff and mypy passed on the latest code; 31 frontend tests, the build and 35 browser tests passed at 20:46 (no frontend change since).
 
-**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is back on** (2027-01-02, left to Claude's judgement by the user): unit tests only, 20 minute limit; integration tests load real speech models and run on the Mac.
+**GitHub checks** (run on every push to `main`): on 2027-01-02 ruff passed and Code Quality failed at mypy, because CI installs no project dependencies. The fix pins ruff, mypy and black in the workflow and relaxes four mypy checks there only (`make lint` stays strict). Code Quality passed on `24a524f`. The exit crash (code 134) was onnxruntime's telemetry uploader; telemetry is now off in `src/__init__.py` (10 of 10 clean runs). Docker Build passes. The web page jobs pass. **The Tests workflow is off again.** It was turned on and failed 3 of 1166 on the pushed `32c8c6c`: a test needed a real Google key, torch 2.16 breaks Silero VAD, and `test_memory_bomb_is_stopped` got a non-zero exit with no message (cause unknown; the test now prints the exit code). The first two are fixed locally and not yet run on GitHub. The memory test does not fail on this Mac (macOS 26.6.2; the runner had 26.7.3). To prove a fix: push a branch, enable the workflow, then open a pull request (a disabled workflow does not run on one); merge if green, otherwise disable it again and read the printed exit code.
+
+**Open from the 2027-01-02 testing**:
+- A broken `config/settings.local.yaml` stops Casper starting (bad YAML, or a plain string); a wrong type such as `ui: 5` makes `/settings` answer 500.
+- "close the deal" and "quit smoking tips" are routed to Mac control.
+- Sandboxed code can read files outside the home and project folders (for example `/tmp`); home, the project, network and writes are blocked.
+- A reload starts a new chat; the old one is in History.
 
 **Memory use**: the server alone is 3.7 GB, peak 4.2 GB (`footprint -p`, Qwen3 loaded), without browser, Docker or Ollama.
 
