@@ -5,6 +5,9 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 ## [Unreleased]
 
 ### Fixed
+- **Chat page (2027-01-02)**: the spoken "One moment." is no longer written into the reply, and Markdown headings and links show as headings and links.
+
+### Fixed
 - **From a live test (2027-01-01)**: reminders are understood with "uh", "no", "on 9:20 pm", "9 21 cm" and "remind me two ..."; chat no longer claims to have noted a reminder or to be watching for news; research searches the topic you asked for and does not read out headings or source numbers.
 
 ### Changed

@@ -44,7 +44,7 @@ make setup
 make run                    # then open http://localhost:8000
 ```
 
-Speech models download on first use. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
+Set your city for weather under `briefing` in `config/settings.yaml`. Speech models download on first use. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
 
 ## How it works
 

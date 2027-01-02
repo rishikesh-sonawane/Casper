@@ -57,6 +57,7 @@ export type ConnectionState = 'connecting' | 'online' | 'offline'
 interface ServerFrame {
   type: string
   text?: string
+  is_filler?: boolean
   state?: string
   pcm?: string
   sample_rate?: number
@@ -410,7 +411,8 @@ export function useAssistant() {
         case 'agent_text':
           if (frame.is_final === false) {
             setPartialTranscript(frame.text ?? '')
-          } else if (frame.text) {
+          } else if (frame.text && !frame.is_filler) {
+            // The filler ("One moment.") is only heard; it is not part of the reply.
             setPartialTranscript('')
             if (frame.is_final === true) {
               // Voice input: the final transcript is the user's turn.

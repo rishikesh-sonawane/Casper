@@ -1,7 +1,7 @@
 # Casper TTS dependencies — install in a SEPARATE Python 3.12 venv.
 #
 # kokoro-mlx requires Python <3.13, so it cannot live in the main 3.14 venv.
-# Create a dedicated venv (see docs/SETUP.md step 3):
+# Create a dedicated venv (see the README quick start):
 #   /opt/homebrew/bin/python3.12 -m venv .venv-tts
 #   .venv-tts/bin/pip install -r requirements-tts.txt
 #

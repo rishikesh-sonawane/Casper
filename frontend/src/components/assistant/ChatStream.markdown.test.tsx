@@ -10,6 +10,15 @@ describe('ChatStream depth (D9)', () => {
     expect(screen.queryByText(/`npm/)).toBeNull()
   })
 
+  it('renders headings and links without raw markers', () => {
+    const text = '## Findings\nSee [the guide](https://example.com/a).\n### **Bold** [heading](https://example.com/b)'
+    const { container } = render(<ChatStream messages={[{ id: 1, role: 'assistant', text }]} />)
+    expect(screen.getByText('Findings').closest('strong')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'the guide' }).getAttribute('href')).toBe('https://example.com/a')
+    expect(screen.getByRole('link', { name: 'heading' })).toBeTruthy()
+    expect(container.textContent).not.toMatch(/##|\*\*|\]\(/)
+  })
+
   it('renders fenced code blocks as preformatted text', () => {
     const { container } = render(
       <ChatStream

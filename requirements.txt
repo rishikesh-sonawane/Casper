@@ -38,7 +38,7 @@ sherpa-onnx==2.0.4  # recognises the user's voice
 
 # Text-to-speech
 # kokoro-mlx requires Python <3.13 and is pinned in requirements-tts.txt for a
-# separate Python 3.12 venv — see docs/SETUP.md step 3.
+# separate Python 3.12 venv — see the README quick start.
 numpy>=1.26
 
 # Agents

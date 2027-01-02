@@ -19,9 +19,9 @@ const ROUTE_LABELS: Record<string, string> = {
   reminder: 'reminders',
 }
 
-/** Minimal, safe inline markdown: `code` and **bold**. No raw HTML. */
+/** Minimal, safe markdown: `code`, **bold**, headings and links. No raw HTML. */
 function InlineText({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g)
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|^#{1,6} .+$|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)]+)/gm)
   return (
     <>
       {parts.map((part, i) => {
@@ -29,10 +29,12 @@ function InlineText({ text }: { text: string }) {
           return <code key={i} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em]">{part.slice(1, -1)}</code>
         }
         if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
-        if (/^https?:\/\//.test(part)) {
+        if (/^#{1,6} /.test(part)) return <strong key={i}><InlineText text={part.replace(/^#+ /, '')} /></strong>
+        const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/)
+        if (link || /^https?:\/\//.test(part)) {
           return (
-            <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
-              source
+            <a key={i} href={link?.[2] ?? part} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+              {link?.[1] ?? 'source'}
             </a>
           )
         }

@@ -78,3 +78,23 @@ test('a question split by a pause becomes one bubble with one answer', async ({ 
   await expect(page.getByText('The tallest what?')).toHaveCount(0)
   await expect(page.getByText('Earlier answer.')).toBeVisible()
 })
+
+test('the spoken filler is not written into the reply', async ({ page }) => {
+  await page.routeWebSocket('**/ws', (ws) => {
+    ws.onMessage((message) => {
+      if (JSON.parse(String(message)).type !== 'user_text') return
+      ws.send(JSON.stringify({ type: 'status', state: 'processing' }))
+      ws.send(JSON.stringify({ type: 'agent_text', text: 'One moment.', is_filler: true }))
+      ws.send(JSON.stringify({ type: 'agent_text', text: 'Here it is.\n' }))
+      ws.send(JSON.stringify({ type: 'agent_text', text: '## Next' }))
+      ws.send(JSON.stringify({ type: 'status', state: 'idle' }))
+    })
+  })
+  await page.goto('/')
+  await page.getByRole('textbox').first().fill('go')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Here it is.')).toBeVisible()
+  await expect(page.getByText('Next', { exact: true })).toBeVisible()
+  await expect(page.getByText('One moment.')).toHaveCount(0)
+  await expect(page.getByText('##')).toHaveCount(0)
+})
