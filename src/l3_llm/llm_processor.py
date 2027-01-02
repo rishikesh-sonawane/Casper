@@ -191,7 +191,7 @@ class LLMProcessor:
         except Exception as exc:  # noqa: BLE001
             # Provider detail (URL, org id, quota numbers) stays in the log.
             logger.error("LLM call failed: %s", exc)
-            return get_system_prompt("chat", "error_message")
+            return self._failure_line("error_message")
 
     async def stream(
         self,
@@ -275,7 +275,14 @@ class LLMProcessor:
             # An interrupted reply must stop spending the provider's quota.
             stopped.set()
         if failure and not emitted:
-            yield get_system_prompt("chat", "stream_error_message")
+            yield self._failure_line("stream_error_message")
+
+    def _failure_line(self, key: str) -> str:
+        """Trying again cannot help a new install whose cloud providers have no key."""
+        online = [e for e in self.gateway.entries if e.provider != "ollama"] if self.gateway else []
+        if online and not any(e.ready for e in online):
+            key = "no_key_message"
+        return get_system_prompt("chat", key)
 
     async def __call__(self, text: str, context: str | None = None) -> str:
         """Generate a reply for the given user text."""
@@ -292,7 +299,7 @@ class LLMProcessor:
         except Exception as exc:  # noqa: BLE001
             # Provider detail (URL, org id, quota numbers) stays in the log.
             logger.error("LLM call failed: %s", exc)
-            return get_system_prompt("chat", "error_message")
+            return self._failure_line("error_message")
 
 
 def make_processor() -> Processor:

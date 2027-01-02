@@ -1,9 +1,11 @@
 # Casper API — Frontend Contract
 
-**Last Updated**: 2026-08-18  
+**Last Updated**: 2027-01-02  
 Base URL: `http://localhost:8000` — Open WebUI dashboard: `http://localhost:8080`
 
-> **Implemented today**: `GET /health` and `WS /ws` (see `src/l1_frontend/webui_server.py`).
+> Everything below except `POST /v1/chat/completions` is implemented in `src/l1_frontend/webui_server.py`.
+> `/health`, `/tts`, `/artifacts`, `/settings`, `/memory` and `/briefing` answer `403` to a request made
+> under another site's name or from another site's page.
 > `POST /v1/chat/completions` below is the **planned contract** for when Open
 > WebUI is wired through the backend — it is **not implemented yet**. Until then,
 > Open WebUI connects to Ollama directly (`http://localhost:11434`).
@@ -18,6 +20,11 @@ Base URL: `http://localhost:8000` — Open WebUI dashboard: `http://localhost:80
 The facts Casper was asked to remember. Only the app's own page may call these (`403` otherwise).
 `GET` returns `{"facts": [{"note", "fact"}]}`, newest first. `PUT` takes `{"note", "fact", "text"}`,
 `DELETE` takes `{"note", "fact"}`; both answer `404` if that fact is not stored.
+
+### `GET`, `PUT /settings`
+The choices on the Settings page: `{"address", "city", "voice", "chat", "coding", "research", "local_only"}`.
+`GET` adds `voices`, `providers` (`name`, `ready`; never a key), `defaults` and `problem` (what is wrong with
+`config/settings.local.yaml`, or `""`). `PUT` saves to that file; restart to apply.
 
 ### `GET /health`
 System liveness + service status.
@@ -82,7 +89,7 @@ The greeting is picked per page load from the config-driven pools under
 afternoon / late night) are combined with the default pool, the choice is
 random, and the previous greeting is never repeated back-to-back. When no
 pools are configured it falls back to `ui.greeting_template`. Chat and voice
-replies address the user by `ui.address_style` (default `"sir"`); this is a
+replies address the user by `ui.address_style` (empty by default); this is a
 form of address only and never replaces the trusted name fact.
 
 ### `GET /artifacts/history`

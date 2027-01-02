@@ -20,8 +20,8 @@ design docs (packaging, coverage, LLD mismatches); this one tracks behaviour.
 ## L2 — "Casper" can be misheard as "guys" by STT
 
 **Since 2027-01-01** "Hey Casper" wakes from the transcriber's text (`wake_word.phrases`), so a
-misheard name means no wake. The question said in the same breath is not answered, and after waking
-the page listens until the wake button is switched off.
+misheard name means no wake. A question said in the same breath is
+answered (since 2027-01-02), and follow-ups need no phrase until 8 s of quiet.
 
 **Status**: Blocked on recordings · **Area**: L2 speech, wake word
 

@@ -2,6 +2,10 @@
 
 Made by `make quality` (cases: `src/tests/fixtures/quality/cases.yaml`). New runs are saved in `data/artifacts/quality/`, which git ignores; copy the ones worth keeping here.
 
+## 2027-01-02, `groq/openai/gpt-oss-20b`
+
+44/48 (37/48 on the same model on 2026-12-31). Failed: `facts/speed`, one `style` case, an out-of-date timer rule (since corrected), and the coding case, where Groq rejects the model's tool call.
+
 ## 2027-01-01 20:55, silence added after each turn
 
 Voice cases 13/13 in two runs (10/13 before). Median to first audio on them: 1.22 s and 0.86 s.

@@ -164,14 +164,18 @@ class TestCloudProvider:
 
     @pytest.mark.asyncio
     async def test_cloud_missing_key_fails_gracefully(self, monkeypatch):
+        for name in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+            monkeypatch.setenv(name, "")
+
         def fake_complete(self, *args, **kwargs):
             raise ProviderError("GROQ_API_KEY is not set.")
 
         monkeypatch.setattr(LLMGateway, "complete", fake_complete)
         proc = LLMProcessor(provider="groq")
-        assert "Sorry" in await proc("hello casper")
+        assert "GEMINI_API_KEY" in await proc("hello casper")
 
     def test_provider_detail_is_not_spoken(self, monkeypatch):
+        monkeypatch.setenv("GROQ_API_KEY", "a-key")
         detail = (
             "https://api.groq.com/openai/v1 returned HTTP 429: org_01abc tokens "
             "per minute (TPM): Limit 8000, Used 7583. Upgrade to Dev Tier."
@@ -206,3 +210,21 @@ class TestCloudProvider:
         proc = LLMProcessor(provider="groq")
         assert proc.gateway is None
         assert proc.generate("hello casper") == "legacy answer"
+
+
+@pytest.mark.parametrize(
+    ("key", "line"), [("", "no_key_message"), ("a-key", "stream_error_message")]
+)
+async def test_a_missing_key_is_named_instead_of_try_again(monkeypatch, key, line):
+    from src.l3_llm.gateway import GatewayError, LLMGateway
+    from src.shared.utils import get_system_prompt
+
+    for name in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.setenv(name, key)
+
+    def nobody_answers(*args, **kwargs):
+        raise GatewayError("nobody", attempts=[])
+
+    monkeypatch.setattr(LLMGateway, "stream", nobody_answers)
+    said = [token async for token in LLMProcessor().stream("hi")]
+    assert said == [get_system_prompt("chat", line)]
