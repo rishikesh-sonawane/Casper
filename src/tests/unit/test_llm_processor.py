@@ -164,14 +164,18 @@ class TestCloudProvider:
 
     @pytest.mark.asyncio
     async def test_cloud_missing_key_fails_gracefully(self, monkeypatch):
+        for name in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+            monkeypatch.setenv(name, "")
+
         def fake_complete(self, *args, **kwargs):
             raise ProviderError("GROQ_API_KEY is not set.")
 
         monkeypatch.setattr(LLMGateway, "complete", fake_complete)
         proc = LLMProcessor(provider="groq")
-        assert "Sorry" in await proc("hello casper")
+        assert "GEMINI_API_KEY" in await proc("hello casper")
 
     def test_provider_detail_is_not_spoken(self, monkeypatch):
+        monkeypatch.setenv("GROQ_API_KEY", "a-key")
         detail = (
             "https://api.groq.com/openai/v1 returned HTTP 429: org_01abc tokens "
             "per minute (TPM): Limit 8000, Used 7583. Upgrade to Dev Tier."

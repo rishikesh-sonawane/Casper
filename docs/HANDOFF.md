@@ -91,6 +91,7 @@ make quality ARGS="--only follow_up,style --provider groq --model openai/gpt-oss
 make lint
 .venv-tts/bin/pytest src/tests/unit -c src/tests/pytest.ini -q -p no:cacheprovider
 .venv-tts/bin/pytest src/tests/integration -c src/tests/pytest.ini -q -p no:cacheprovider
+GEMINI_API_KEY= GROQ_API_KEY= .venv-tts/bin/pytest src/tests/unit -c src/tests/pytest.ini -q -p no:cacheprovider   # as on GitHub: run before pushing
 cd frontend && npm test && npx tsc -b && npx vite build && npx playwright test --workers=1
 ```
 
