@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 from typing import Any
 
@@ -54,6 +55,7 @@ def read() -> dict[str, Any]:
         "local_only": list(llm.get("fallback_chain", [])) == ["ollama"]
         and {llm["provider"], *(llm["agents"][job].get("provider") for job in JOBS)} == {"ollama"},
         "voices": voices,
+        "problem": utils.load_local_settings()[1],
         "providers": [{"name": p, "ready": _ready(settings, p)} for p in PROVIDERS],
     }
 
@@ -70,7 +72,9 @@ def save(choices: dict[str, Any]) -> None:
     now = read()
     settings = utils.load_settings()
     path = utils.local_settings_path()
-    local: dict[str, Any] = (utils.load_yaml(path) or {}) if path.exists() else {}
+    local, problem = utils.load_local_settings()
+    if problem:  # what could not be read is replaced below: keep the user's text
+        shutil.copyfile(path, path.with_name(path.name + ".broken"))
     changed = {key for key, value in choices.items() if value != now[key]}
 
     def put(keys: tuple[str, ...], value: Any) -> None:

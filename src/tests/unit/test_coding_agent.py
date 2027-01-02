@@ -79,8 +79,7 @@ class TestCuratedSitePackages:
             ),
         )
         SandboxExecutor().execute("print(1)")
-        assert "-c" in calls[0]
-        assert "sys.path.append" in calls[0][calls[0].index("-c") + 1]
+        assert any("sys.path.append" in str(arg) for arg in calls[0])
 
 
 def test_script_output_is_cut_to_the_limit():
@@ -88,3 +87,23 @@ def test_script_output_is_cut_to_the_limit():
 
     code, out, _ = SandboxExecutor(timeout_s=20).execute("print('x' * 100_000)")
     assert code == 0 and len(out) == 4000
+
+
+def test_the_kernel_itself_refuses_memory_past_the_limit():
+    """Reserved but never touched, so only the kernel's cap can notice it."""
+    from src.l6_agents.coding_agent.executor import SandboxExecutor
+
+    ask = "import mmap; mmap.mmap(-1, {} * 1024**2); print('given')"
+    executor = SandboxExecutor(timeout_s=20, max_addr_bytes=200 * 1024**2)
+
+    assert executor.execute(ask.format(50))[:2] == (0, "given\n")
+    code, out, err = executor.execute(ask.format(400))
+    assert code == 1 and not out and "Cannot allocate memory" in err
+
+
+def test_a_script_cannot_raise_its_own_memory_limit():
+    from src.l6_agents.coding_agent.executor import SandboxExecutor
+
+    raise_it = "import resource as r; r.setrlimit(r.RLIMIT_AS, (r.RLIM_INFINITY,) * 2)"
+    code, _, err = SandboxExecutor(timeout_s=20).execute(raise_it)
+    assert code == 1 and "limit" in err

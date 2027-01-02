@@ -15,6 +15,7 @@ interface Choices {
 interface Loaded extends Choices {
   defaults: Pick<Choices, 'chat' | 'coding' | 'research'>
   voices: string[]
+  problem?: string
   providers: { name: string; ready: boolean }[]
 }
 
@@ -61,7 +62,7 @@ export function PreferencesForm() {
   const save = async (event: FormEvent) => {
     event.preventDefault()
     try {
-      const { providers: _, voices: __, defaults: ___, ...body } = choices
+      const { providers: _, voices: __, defaults: ___, problem: ____, ...body } = choices
       const response = await fetch('/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -79,6 +80,7 @@ export function PreferencesForm() {
   const known = voices.includes(choices.voice) || !choices.voice ? voices : [choices.voice, ...voices]
   return (
     <form onSubmit={(e) => void save(e)} className="space-y-10">
+      {choices.problem && <p role="alert" className="text-[14px] text-danger">{choices.problem} Saving here repairs it and keeps a copy of the old file.</p>}
       <Section title="Yours">
         <Field label="What Casper calls you">
           <input className={FIELD} maxLength={40} placeholder="Nothing, or sir, ma'am, boss" value={choices.address} onChange={(e) => set({ address: e.target.value })} />

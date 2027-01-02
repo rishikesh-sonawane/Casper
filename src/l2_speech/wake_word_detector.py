@@ -117,6 +117,8 @@ class SpokenWakeDetector:
         self._utterance: list[bytes] = []
         self._speech = self._quiet = 0
         self._skip = False
+        # The audio of "Hey Casper, what time is it?" when words followed the phrase.
+        self.question = b""
 
     def load_model(self) -> None:
         if self.vad is None:
@@ -134,12 +136,15 @@ class SpokenWakeDetector:
         """True once an utterance that starts with the wake phrase has ended."""
         assert self.vad is not None
         self._pending.extend(pcm)
-        heard = False
         while len(self._pending) >= VAD_BYTES:
             frame = bytes(self._pending[:VAD_BYTES])
             del self._pending[:VAD_BYTES]
-            heard = self._step(frame, self.vad.process_frame(frame) > self.vad.threshold) or heard
-        return heard
+            if self._step(frame, self.vad.process_frame(frame) > self.vad.threshold):
+                if self.question:
+                    self.question += bytes(self._pending)
+                    self._pending.clear()
+                return True
+        return False
 
     def _step(self, frame: bytes, voiced: bool) -> bool:
         self._quiet = 0 if voiced else self._quiet + 1
@@ -163,14 +168,20 @@ class SpokenWakeDetector:
         if self._speech < _MIN_SPEECH:
             return False
         # The same words can be misheard at one volume and caught at another.
-        if not (self._is_phrase(audio) or self._is_phrase(self._levelled(audio))):
+        rest = self._after_phrase(audio)
+        if rest is None:
+            rest = self._after_phrase(self._levelled(audio))
+        if rest is None:
             return False
+        self.question = audio if rest else b""
         logger.info("Wake phrase heard")
         return True
 
-    def _is_phrase(self, audio: bytes) -> bool:
+    def _after_phrase(self, audio: bytes) -> str | None:
+        """What was said after the wake phrase; None if it was not said."""
         said = " ".join(re.findall(r"[a-z']+", self.transcribe(audio).lower()))
-        return any(said == p or said.startswith(p + " ") for p in self._phrases)
+        phrase = next((p for p in self._phrases if f"{said} ".startswith(f"{p} ")), None)
+        return None if phrase is None else said[len(phrase) :].strip()
 
     def _levelled(self, audio: bytes) -> bytes:
         import numpy as np

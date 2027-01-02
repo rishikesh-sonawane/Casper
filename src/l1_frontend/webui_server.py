@@ -960,11 +960,18 @@ async def _process_frame(websocket: WebSocket, pipe: VoicePipeline, frame: str) 
         pcm = base64.b64decode(payload.get("pcm", ""))
         if payload.get("mode") == "wake":
             listener = _wake_sessions.get(id(websocket))
-            if listener is not None and await asyncio.to_thread(listener.add_pcm, pcm):
+            if listener is None:
+                return
+            # Once woken, audio the page sent before it heard so is part of the question.
+            if not listener.triggered:
+                if not await asyncio.to_thread(listener.add_pcm, pcm):
+                    return
                 follow_up_s = float(get_setting("wake_word", "follow_up_s", default=8))
                 await _send(websocket, {"type": "wake", "follow_up_s": follow_up_s})
                 await _send(websocket, {"type": MessageType.STATUS.value, "state": "listening"})
-            return
+                pcm = listener.question
+                if not pcm:
+                    return
         if payload.get("final", True) is False:
             # Streaming chunks: partial transcripts + VAD endpointing.
             key = id(websocket)

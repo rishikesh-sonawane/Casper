@@ -36,6 +36,14 @@ def is_backchannel(text: str) -> bool:
     return bool(known) and re.fullmatch(rf"(?:(?:{phrase})(?: |$))+", said) is not None
 
 
+def drop_wake_phrase(text: str) -> str:
+    """ "Hey Casper, what time is it?" -> "what time is it?"; the phrase alone is kept."""
+    phrases = get_setting("wake_word", "phrases", default=[]) or []
+    spelled = "|".join(r"\W+".join(map(re.escape, str(p).split())) for p in phrases)
+    found = re.match(rf"\W*(?:{spelled})\b\W*(?=\w)", text, re.IGNORECASE) if spelled else None
+    return text[found.end() :] if found else text
+
+
 class VoiceSession:
     """Accumulates one spoken turn from PCM chunks."""
 
@@ -148,7 +156,7 @@ class VoiceSession:
             del self._turn_audio[: len(self._turn_audio) - self._turn_bytes]
 
         partial = self.pipe.stt.add_audio(pcm)
-        self._last_partial = partial or self._last_partial
+        self._last_partial = drop_wake_phrase(partial) or self._last_partial
 
         # VAD works on fixed 512-sample frames (32ms @ 16kHz).
         frame_bytes = FRAME_SAMPLES * 2
@@ -219,7 +227,7 @@ class VoiceSession:
         text = result.text
         if not text.strip() and self._speech_frames >= self.min_speech_frames:
             text = backup_stt.transcribe(bytes(self.audio))
-        result.text = backup_stt.fix_spelling(text)
+        result.text = drop_wake_phrase(backup_stt.fix_spelling(text))
         logger.info("STT finalized (%s, %d chars): %s", reason, len(result.text), result.text[:120])
         return result
 

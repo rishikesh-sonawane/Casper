@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
+from pathlib import Path
 
 from src.shared.logging_config import get_logger
 
@@ -51,6 +52,42 @@ _CLOCK_REQUEST = re.compile(
     r"\s*[?.!,]*$",
     re.IGNORECASE,
 )
+
+
+_APP_FOLDERS = (
+    "/Applications",
+    "/System/Applications",
+    "/System/Library/CoreServices",
+    "~/Applications",
+)
+
+
+def app_name(target: str) -> str:
+    """ "the calculator app, please" -> "calculator"."""
+    name = re.sub(
+        r"(?:[\s,.!?]+(?:please|now|for me|app))*[\s,.!?]*$",
+        "",
+        target.strip(),
+        flags=re.IGNORECASE,
+    )
+    return re.sub(r"^(?:the|my)\s+", "", name, flags=re.IGNORECASE)
+
+
+def _installed(name: str) -> bool:
+    folders = [Path(folder).expanduser() for folder in _APP_FOLDERS]
+    apps = (app for folder in folders for at in ("*.app", "*/*.app") for app in folder.glob(at))
+    return any(app.stem.lower() == name.lower() for app in apps)
+
+
+def _names_an_app(target: str) -> bool:
+    """False for "quit smoking tips" and "close the deal": talk, not an app.
+
+    One unknown word still counts, so "open Photoshop" says it is not installed.
+    """
+    name = app_name(target)
+    if _installed(name) or re.search(r"\bapp\b", target, re.IGNORECASE):
+        return True
+    return re.fullmatch(r"\S+", target.strip()) is not None and not name.lower().endswith("ing")
 
 
 def _strip_leading_noise(text: str) -> str:
@@ -133,6 +170,8 @@ class PatternMatcher:
                 # example.com and tell me the page title". The request belongs to
                 # a route that can read the web.
                 logger.info("Not an app launch, a web request: %s", cleaned[:80])
+                continue
+            if name in ("open_app", "quit_app") and not _names_an_app(found.group(2)):
                 continue
             return name
         if _CLOCK_REQUEST.search(cleaned):
