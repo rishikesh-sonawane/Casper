@@ -31,7 +31,7 @@ Speech recognition, speech synthesis, your stored memory and code execution run 
 
 ## Quick start
 
-You need macOS on Apple Silicon, Homebrew, Python 3.12 and Node.js. These steps have not been tried on a fresh machine.
+You need macOS on Apple Silicon, Homebrew, Python 3.12 and Node.js. Setup takes about 10 minutes plus downloads, and about 6 GB of disk.
 
 ```bash
 brew install python@3.12 portaudio ffmpeg
@@ -40,11 +40,12 @@ make setup
 .venv-tts/bin/pip install -r requirements-tts.txt
 .venv-tts/bin/python -m spacy download en_core_web_sm
 .venv-tts/bin/python scripts/fetch_smart_turn_model.py
+.venv-tts/bin/hf download mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-6bit   # the voice, 1.7 GB
 (cd frontend && npm install && npm run build)
 make run                    # then open http://localhost:8000
 ```
 
-Speech models download on first use. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
+The first question takes about a minute longer, while the smaller speech models download. Optional extras (voice matching, the backup transcriber, Ollama) are in [`docs/SETUP.md`](docs/SETUP.md). `make menubar` builds a menu bar app.
 
 ## Make it yours
 

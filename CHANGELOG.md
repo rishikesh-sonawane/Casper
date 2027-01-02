@@ -5,6 +5,7 @@ All notable changes to Casper are documented here. Format follows [Keep a Change
 ## [Unreleased]
 
 ### Fixed
+- **First run (2027-01-02, from a fresh install)**: the README downloads the 1.7 GB voice during setup, because the first spoken reply waited for it in silence; with no model key set, Casper says which key to add instead of "try again in a moment".
 - **Memory limit for generated code (2027-01-02)**: on macOS the kernel's cap was set to 512 GB instead of 2 GB. It now holds at 2 GB per script process, alongside the existing monitor for the whole group.
 - **"Hey Casper, what time is it?" in one breath (2027-01-02)**: the question is kept and answered. "Hey Casp", as some accents are transcribed, also wakes Casper.
 - **A broken `settings.local.yaml` (2027-01-02)**: no longer stops Casper. The unusable part is ignored and named on the Settings page; if it mentioned Ollama, only local models are used until it is fixed.

@@ -57,7 +57,7 @@ The user asked to be told to post once all of these are true, and not before.
 - [x] README rewritten (2027-01-02)
 - [x] Committed and pushed (2027-01-02, `89963d1`); the user will filter what stays public later
 - [x] Code Quality passes on GitHub (2027-01-02, `24a524f`)
-- [ ] The README's setup steps work on a fresh clone
+- [x] The README's setup steps work on a fresh clone (2027-01-02: empty home folder, no caches; setup 6.5 min; chat, code and voice work. Homebrew packages were already installed, and it was the same Mac)
 - [ ] The user has recorded a 60-90 s demo video
 
 ## Next steps
