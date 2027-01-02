@@ -2,6 +2,12 @@
 
 Common issues and debugging strategies.
 
+## First start
+
+- **"No model key is set"**: put `GEMINI_API_KEY` or `GROQ_API_KEY` in `.env` and restart. A key exported in your shell overrides `.env`.
+- **The first spoken reply takes minutes**: the 1.7 GB voice is downloading. Run the `hf download` line from the README's quick start to see its progress.
+- **Your settings are ignored**: `config/settings.local.yaml` has a mistake. The Settings page and the terminal name it; saving on the page repairs the file and keeps the old one as `settings.local.yaml.broken`.
+
 ## Model / Ollama
 
 ### `INFRA_OLLAMA_001` — Ollama server offline
